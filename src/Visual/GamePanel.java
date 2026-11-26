@@ -1,6 +1,7 @@
 package Visual;
 
 import Eventos.KeyHandler;
+import Eventos.SoundPlayer;
 import Logica.Config;
 import Logica.Entidades.Bullet;
 import Logica.Entidades.Enemy;
@@ -19,6 +20,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /**
  * Panel del juego.
@@ -47,6 +49,9 @@ public class GamePanel extends JPanel {
             Config.PLAYER_START_X, Config.PLAYER_START_Y, Config.PLAYER_SIZE, Config.PLAYER_SIZE);
     private final List<Enemy> enemies = new ArrayList<>();
 
+    private final Random random = new Random();
+    private long nextZombieSoundTime = System.currentTimeMillis() + Config.ZOMBIE_RANDOM_SOUND_MIN_MS;
+
     private volatile boolean running;
 
     // Marca un frame actualizado pendiente de dibujar (productor -> consumidor)
@@ -72,13 +77,18 @@ public class GamePanel extends JPanel {
 
     // Crea los enemigos iniciales (cada uno con su sprite, vida y velocidad)
     private void spawnEnemies() {
-        enemies.add(new Enemy(Config.ENEMY_START_X, Config.ENEMY_START_Y,
-                Config.ENEMY_SIZE, Config.ENEMY_SIZE, player,
-                Config.ENEMY_SPRITE, Config.ENEMY_HP, Config.ENEMY_SPEED));
 
-        enemies.add(new Enemy(Config.ENEMY_HEAVY_START_X, Config.ENEMY_HEAVY_START_Y,
-                Config.ENEMY_SIZE, Config.ENEMY_SIZE, player,
-                Config.ENEMY_HEAVY_SPRITE, Config.ENEMY_HEAVY_HP, Config.ENEMY_HEAVY_SPEED));
+        for (int i = 0; i < 3; i++) {
+            enemies.add(new Enemy(Config.ENEMY_START_X-i*100, Config.ENEMY_START_Y - i*100,
+                    Config.ENEMY_SIZE, Config.ENEMY_SIZE, player,
+                    Config.ENEMY_SPRITE, Config.ENEMY_HP, Config.ENEMY_SPEED));
+
+            enemies.add(new Enemy(Config.ENEMY_HEAVY_START_X+i*100, Config.ENEMY_HEAVY_START_Y + i*100,
+                    Config.ENEMY_SIZE, Config.ENEMY_SIZE, player,
+                    Config.ENEMY_HEAVY_SPRITE, Config.ENEMY_HEAVY_HP, Config.ENEMY_HEAVY_SPEED));
+        }
+
+
     }
 
     // ------------------------------------------------------------------
@@ -170,6 +180,26 @@ public class GamePanel extends JPanel {
         }
 
         handleCombat();
+        updateZombieSounds();
+    }
+
+    // Reproduce de vez en cuando un sonido aleatorio de zombie (si hay enemigos)
+    private void updateZombieSounds() {
+        if (enemies.isEmpty()) {
+            return;
+        }
+
+        long now = System.currentTimeMillis();
+        if (now < nextZombieSoundTime) {
+            return;
+        }
+
+        SoundPlayer.play(Config.SOUND_ZOMBIE_RANDOM);
+
+        long min = Config.ZOMBIE_RANDOM_SOUND_MIN_MS;
+        long max = Config.ZOMBIE_RANDOM_SOUND_MAX_MS;
+        long delay = min + (long) (random.nextDouble() * Math.max(0, max - min));
+        nextZombieSoundTime = now + delay;
     }
 
     // Resuelve colisiones: balas contra enemigos y enemigos contra el jugador
@@ -206,6 +236,7 @@ public class GamePanel extends JPanel {
         }
 
         // Los enemigos muertos desaparecen
+
         enemies.removeIf(e -> !e.isAlive());
     }
 

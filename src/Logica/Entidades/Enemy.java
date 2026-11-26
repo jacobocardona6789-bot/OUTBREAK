@@ -1,5 +1,6 @@
 package Logica.Entidades;
 
+import Eventos.SoundPlayer;
 import Logica.Config;
 
 import javax.imageio.ImageIO;
@@ -26,6 +27,9 @@ public class Enemy extends Entity {
     private int hp;
     private int rotationAngle = 0;
     private boolean alive = true;
+
+    // Copia del sprite con tinte rojo (se crea la primera vez que recibe dano)
+    private BufferedImage tintedSprite;
 
     public Enemy(double x, double y, int h, int w, Player player, String spritePath, int hp, double speed) {
         super(x, y, h, w);
@@ -67,9 +71,17 @@ public class Enemy extends Entity {
         }
 
         if (sprite != null) {
+            BufferedImage image = sprite;
+            if (isFlashing()) {
+                if (tintedSprite == null) {
+                    tintedSprite = tintRed(sprite);
+                }
+                image = tintedSprite;
+            }
+
             AffineTransform original = g2.getTransform();
             g2.rotate(Math.toRadians(rotationAngle), x + w / 2.0, y + h / 2.0);
-            g2.drawImage(sprite, (int) x, (int) y, w, h, null);
+            g2.drawImage(image, (int) x, (int) y, w, h, null);
             g2.setTransform(original);
         } else {
             g2.setColor(Color.RED);
@@ -84,9 +96,12 @@ public class Enemy extends Entity {
         }
 
         hp -= amount;
+        flash();
+        SoundPlayer.play(Config.SOUND_ZOMBIE_HIT);
         if (hp <= 0) {
             hp = 0;
             alive = false;
+            SoundPlayer.play(Config.SOUND_COMMON_DEAD);
         }
     }
 

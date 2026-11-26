@@ -1,6 +1,7 @@
 package Logica.Entidades;
 
 import Eventos.KeyHandler;
+import Eventos.SoundPlayer;
 import Logica.Config;
 
 import javax.imageio.ImageIO;
@@ -26,9 +27,13 @@ public class Player extends Entity {
 
     private long lastShotTime = 0;
     private long lastDamageTime = 0;
+    private long lastWalkSoundTime = 0;
     private int hp = Config.PLAYER_HP;
     private boolean dead = false;
     private int rotationAngle = 0;
+
+    // Copia del sprite con tinte rojo (se crea la primera vez que recibe dano)
+    private BufferedImage tintedSprite;
 
     // Centro del jugador en el mundo, recalculado cada frame
     private int middlex, middley;
@@ -95,6 +100,12 @@ public class Player extends Entity {
         vx = 0;
         vy = 0;
 
+        // Sonido de pasos mientras el jugador se mueve (cada cierto tiempo)
+        if ((upDown || downDown) && now - lastWalkSoundTime >= Config.PLAYER_WALK_SOUND_INTERVAL_MS) {
+            SoundPlayer.play(Config.SOUND_PLAYER_WALK);
+            lastWalkSoundTime = now;
+        }
+
         updateCenter();
     }
 
@@ -119,6 +130,8 @@ public class Player extends Entity {
         lastDamageTime = now;
 
         hp -= amount;
+        flash();
+        SoundPlayer.play(Config.SOUND_PLAYER_HIT);
         if (hp <= 0) {
             hp = 0;
             dead = true;
@@ -144,9 +157,17 @@ public class Player extends Entity {
 
     // Dibuja el sprite centrado en la posicion y rotado segun el angulo
     private void drawSprite(Graphics2D g2) {
+        BufferedImage image = sprite;
+        if (isFlashing()) {
+            if (tintedSprite == null) {
+                tintedSprite = tintRed(sprite);
+            }
+            image = tintedSprite;
+        }
+
         AffineTransform original = g2.getTransform();
         g2.rotate(Math.toRadians(rotationAngle), middlex, -middley);
-        g2.drawImage(sprite, middlex - w / 2, -middley - h / 2, w, h, null);
+        g2.drawImage(image, middlex - w / 2, -middley - h / 2, w, h, null);
         g2.setTransform(original);
     }
 
@@ -182,9 +203,18 @@ public class Player extends Entity {
     // ------------------------------------------------------------------
 
     public void fireBullet() {
-        double bulletvx = Config.BULLET_SPEED * Math.sin(Math.toRadians(rotationAngle));
-        double bulletvy = -Config.BULLET_SPEED * Math.cos(Math.toRadians(rotationAngle));
-        bullets.add(new Bullet(middlex, -middley, Config.BULLET_SIZE, Config.BULLET_SIZE, bulletvx, bulletvy));
+        double rad = Math.toRadians(rotationAngle);
+
+        // Punto de salida: desde el centro del jugador, desplazado hacia donde
+        // apunta (Config.BULLET_SPAWN_DISTANCE; 0 = centro)
+        double spawnX = middlex + Config.BULLET_SPAWN_DISTANCE * Math.sin(rad);
+        double spawnY = -middley - Config.BULLET_SPAWN_DISTANCE * Math.cos(rad);
+
+        double bulletvx = Config.BULLET_SPEED * Math.sin(rad);
+        double bulletvy = -Config.BULLET_SPEED * Math.cos(rad);
+
+        bullets.add(new Bullet(spawnX, spawnY, Config.BULLET_SIZE, Config.BULLET_SIZE, bulletvx, bulletvy));
+        SoundPlayer.play(Config.SOUND_PLAYER_SHOOT);
     }
 
     public List<Bullet> getBullets() {
