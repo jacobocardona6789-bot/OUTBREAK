@@ -1,54 +1,73 @@
 package Logica.Entidades;
 
 import Eventos.KeyHandler;
+import Logica.Config;
 
-import java.awt.*;
-import java.awt.event.KeyEvent;
-import java.awt.geom.Line2D;
+import javax.imageio.ImageIO;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.Polygon;
+import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Jugador controlado por teclado: gira, se mueve hacia donde apunta y dispara
+ * balas desde su frente. Tiene vida (no visible): cuando llega a 0 se avisa por
+ * consola. Si el sprite no esta disponible, se dibuja una figura de respaldo.
+ */
 public class Player extends Entity {
 
-    private long lastShotTime = 0;
-    private static final long FIRE_COOLDOWN_MS = 250;
+    private final List<Bullet> bullets = new ArrayList<>();
+    private final BufferedImage sprite = loadSprite();
 
+    private long lastShotTime = 0;
+    private long lastDamageTime = 0;
+    private int hp = Config.PLAYER_HP;
+    private boolean dead = false;
     private int rotationAngle = 0;
 
-    private List<Bullet> bullets = new ArrayList<>();
+    // Centro del jugador en el mundo, recalculado cada frame
+    private int middlex, middley;
 
-    private int middlex,middley;
-    private double diagonal;
+    // Radio del cuadrado usado por el dibujo de respaldo
+    private final double diagonal;
 
     public Player(double x, double y, int h, int w) {
         super(x, y, h, w);
         diagonal = w * Math.sqrt(2) / 2;
     }
 
+    // ------------------------------------------------------------------
+    // Logica
+    // ------------------------------------------------------------------
 
     public void update(KeyHandler in) {
-        boolean leftDown = in.isDown(KeyEvent.VK_A, KeyEvent.VK_LEFT);
-        boolean rightDown = in.isDown(KeyEvent.VK_D, KeyEvent.VK_RIGHT);
-        boolean upDown = in.isDown(KeyEvent.VK_W, KeyEvent.VK_UP);
-        boolean downDown = in.isDown(KeyEvent.VK_S, KeyEvent.VK_DOWN);
+        boolean leftDown = in.isDown(Config.KEY_ROTATE_LEFT, Config.KEY_ROTATE_LEFT_ALT);
+        boolean rightDown = in.isDown(Config.KEY_ROTATE_RIGHT, Config.KEY_ROTATE_RIGHT_ALT);
+        boolean upDown = in.isDown(Config.KEY_MOVE_UP, Config.KEY_MOVE_UP_ALT);
+        boolean downDown = in.isDown(Config.KEY_MOVE_DOWN, Config.KEY_MOVE_DOWN_ALT);
 
-        boolean fire = in.isDown(KeyEvent.VK_SPACE);
+        boolean fire = in.isDown(Config.KEY_FIRE);
         long now = System.currentTimeMillis();
 
-        if (fire && now - lastShotTime >= FIRE_COOLDOWN_MS) {
+        if (fire && now - lastShotTime >= Config.PLAYER_FIRE_COOLDOWN_MS) {
             fireBullet();
             lastShotTime = now;
         }
 
         if (rightDown) {
-            rotationAngle += 5;
+            rotationAngle += Config.PLAYER_ROTATION_STEP;
         }
 
         if (leftDown) {
-            rotationAngle += -5;
+            rotationAngle -= Config.PLAYER_ROTATION_STEP;
         }
 
-        /*
+        /* Movimiento lateral alternativo (descartado, se deja como referencia)
         if (leftDown) {
             vx += -1 * Math.cos(Math.toRadians(rotationAngle));
             vy += -1 * -Math.sin(Math.toRadians(rotationAngle));
@@ -58,16 +77,16 @@ public class Player extends Entity {
             vx += 1 * Math.cos(Math.toRadians(rotationAngle));
             vy += -1 * Math.sin(Math.toRadians(rotationAngle));
         }
-    */
+        */
 
         if (upDown) {
-            vx += 1 * Math.sin(Math.toRadians(rotationAngle));
-            vy += 1 * Math.cos(Math.toRadians(rotationAngle));
+            vx += Config.PLAYER_SPEED * Math.sin(Math.toRadians(rotationAngle));
+            vy += Config.PLAYER_SPEED * Math.cos(Math.toRadians(rotationAngle));
         }
 
         if (downDown) {
-            vx += -1 * Math.sin(Math.toRadians(rotationAngle));
-            vy += -1 * Math.cos(Math.toRadians(rotationAngle));
+            vx -= Config.PLAYER_SPEED * Math.sin(Math.toRadians(rotationAngle));
+            vy -= Config.PLAYER_SPEED * Math.cos(Math.toRadians(rotationAngle));
         }
 
         x += vx;
@@ -75,68 +94,101 @@ public class Player extends Entity {
 
         vx = 0;
         vy = 0;
+
+        updateCenter();
     }
+
+    // Recalcula el centro. Debe ejecutarse tras mover para que la camara y el
+    // dibujo usen la misma posicion dentro del mismo frame.
+    private void updateCenter() {
+        middlex = (int) x + w / 2;
+        middley = (int) y + w / 2;
+    }
+
+    // Aplica dano al jugador respetando un tiempo de invulnerabilidad.
+    // Devuelve true si el dano se aplico.
+    public boolean damage(int amount) {
+        if (dead) {
+            return false;
+        }
+
+        long now = System.currentTimeMillis();
+        if (now - lastDamageTime < Config.PLAYER_DAMAGE_COOLDOWN_MS) {
+            return false;
+        }
+        lastDamageTime = now;
+
+        hp -= amount;
+        if (hp <= 0) {
+            hp = 0;
+            dead = true;
+            System.out.println("El jugador ha muerto");
+        }
+        return true;
+    }
+
+    // ------------------------------------------------------------------
+    // Dibujo
+    // ------------------------------------------------------------------
 
     @Override
     public void draw(Graphics2D g2) {
-        g2.setColor(Color.BLUE);
+        updateCenter();
 
-        middlex = ((int) x + w/2);
-        middley = ((int) y + w/2);
-
-        int[] puntosX = new int[4];
-
-        for (int i = 0; i < puntosX.length; i++) {
-            puntosX[i] = (int) (diagonal * Math.cos(Math.toRadians(rotationAngle + 45 + 90*i))) + middlex;
+        if (sprite != null) {
+            drawSprite(g2);
+        } else {
+            drawFallbackShape(g2);
         }
+    }
 
+    // Dibuja el sprite centrado en la posicion y rotado segun el angulo
+    private void drawSprite(Graphics2D g2) {
+        AffineTransform original = g2.getTransform();
+        g2.rotate(Math.toRadians(rotationAngle), middlex, -middley);
+        g2.drawImage(sprite, middlex - w / 2, -middley - h / 2, w, h, null);
+        g2.setTransform(original);
+    }
+
+    // Dibujo clasico de respaldo (cuando no hay sprite disponible)
+    private void drawFallbackShape(Graphics2D g2) {
+        int[] puntosX = new int[4];
         int[] puntosY = new int[4];
 
-        for (int i = 0; i < puntosY.length; i++) {
-            puntosY[i] = (int) (diagonal * Math.sin(Math.toRadians(rotationAngle + 45 + 90*i))) - middley;
+        for (int i = 0; i < puntosX.length; i++) {
+            puntosX[i] = (int) (diagonal * Math.cos(Math.toRadians(rotationAngle + 45 + 90 * i))) + middlex;
+            puntosY[i] = (int) (diagonal * Math.sin(Math.toRadians(rotationAngle + 45 + 90 * i))) - middley;
         }
-        
+
         int[] frentesX = new int[2];
         int[] frentesY = new int[2];
 
         for (int i = 0; i < frentesX.length; i++) {
-            frentesX[i] = (int) (diagonal * Math.cos(Math.toRadians(rotationAngle + 180 + 45 + 90*i))) + middlex;
-        }
-        for (int i = 0; i < frentesY.length; i++) {
-            frentesY[i] = (int) (diagonal * Math.sin(Math.toRadians(rotationAngle + 180 + 45 + 90*i))) - middley;
+            frentesX[i] = (int) (diagonal * Math.cos(Math.toRadians(rotationAngle + 180 + 45 + 90 * i))) + middlex;
+            frentesY[i] = (int) (diagonal * Math.sin(Math.toRadians(rotationAngle + 180 + 45 + 90 * i))) - middley;
         }
 
+        g2.setColor(Color.BLUE);
 
-        
-        Polygon rectangulo = new Polygon(puntosX,puntosY,4);
+        Polygon rectangulo = new Polygon(puntosX, puntosY, 4);
         g2.draw(rectangulo);
-        
+
         g2.setColor(Color.RED);
-        g2.drawLine(frentesX[0],frentesY[0],frentesX[1],frentesY[1]);
+        g2.drawLine(frentesX[0], frentesY[0], frentesX[1], frentesY[1]);
+    }
 
+    // ------------------------------------------------------------------
+    // Disparo y consultas
+    // ------------------------------------------------------------------
 
-        //int puntoAx =  (int) (diagonal * Math.cos(Math.toRadians(45))) + middlex;
-        //int puntoAy =  (int) (diagonal * Math.sin(Math.toRadians(45))) - middley;
-
-        /*
-        g2.setColor(Color.RED);
-        Rectangle middle = new Rectangle(middlex,middley, 1,1 );
-        g2.fill(middle);
-        Rectangle puntoA = new Rectangle(puntoAx,puntoAy,1,1);
-        g2.fill(puntoA);
-        */
+    public void fireBullet() {
+        double bulletvx = Config.BULLET_SPEED * Math.sin(Math.toRadians(rotationAngle));
+        double bulletvy = -Config.BULLET_SPEED * Math.cos(Math.toRadians(rotationAngle));
+        bullets.add(new Bullet(middlex, -middley, Config.BULLET_SIZE, Config.BULLET_SIZE, bulletvx, bulletvy));
     }
 
     public List<Bullet> getBullets() {
         return bullets;
-    }
-
-    public void fireBullet(){
-        double bulletvx = 3 * Math.sin(Math.toRadians(rotationAngle));
-        double bulletvy = -3 * Math.cos(Math.toRadians(rotationAngle));
-        bullets.add(new Bullet(middlex,-middley,2,2,bulletvx,bulletvy));
-
-
     }
 
     public int getMiddlex() {
@@ -145,5 +197,28 @@ public class Player extends Entity {
 
     public int getMiddley() {
         return middley;
+    }
+
+    public int getHp() {
+        return hp;
+    }
+
+    public boolean isDead() {
+        return dead;
+    }
+
+    // ------------------------------------------------------------------
+    // Recursos
+    // ------------------------------------------------------------------
+
+    private static BufferedImage loadSprite() {
+        try (InputStream in = Player.class.getResourceAsStream(Config.PLAYER_SPRITE)) {
+            if (in != null) {
+                return ImageIO.read(in);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 }

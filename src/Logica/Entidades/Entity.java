@@ -1,12 +1,16 @@
 package Logica.Entidades;
 
-import java.awt.*;
+import java.awt.Graphics2D;
 
+/**
+ * Base de todos los objetos del juego: guarda posicion, velocidad y tamano,
+ * y obliga a implementar el dibujado.
+ */
 public abstract class Entity {
 
-    protected double vx,vy;
-    protected double x,y;
-    protected int h,w;
+    protected double x, y;   // posicion
+    protected double vx, vy; // velocidad
+    protected int w, h;      // ancho y alto
 
     public Entity(double x, double y, int h, int w) {
         this.x = x;
@@ -15,8 +19,11 @@ public abstract class Entity {
         this.w = w;
     }
 
+    // Actualiza el estado de la entidad (por defecto no hace nada)
+    public void update() {
+    }
 
-    public void update(){};
+    // Dibuja la entidad
     public abstract void draw(Graphics2D g2);
 
     public double getX() {
@@ -25,5 +32,13 @@ public abstract class Entity {
 
     public double getY() {
         return y;
+    }
+
+    public int getW() {
+        return w;
+    }
+
+    public int getH() {
+        return h;
     }
 }

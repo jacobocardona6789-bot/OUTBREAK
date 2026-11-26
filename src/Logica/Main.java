@@ -2,10 +2,12 @@ package Logica;
 
 import Visual.GameFrame;
 
+/**
+ * Punto de entrada del juego.
+ */
 public class Main {
+
     public static void main(String[] args) {
-        GameFrame frame = new GameFrame();
-
-
+        new GameFrame();
     }
 }

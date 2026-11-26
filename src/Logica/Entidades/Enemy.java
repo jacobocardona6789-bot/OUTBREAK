@@ -1,25 +1,60 @@
 package Logica.Entidades;
 
-import java.awt.*;
+import Logica.Config;
 
+import javax.imageio.ImageIO;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStream;
+
+/**
+ * Enemigo que persigue al jugador girando para mirarlo.
+ *
+ * <p>Cada enemigo puede tener su propio sprite, vida y velocidad, de modo que
+ * se pueden crear tipos distintos reutilizando esta clase.</p>
+ */
 public class Enemy extends Entity {
 
-    private double deltay,deltax;
-    private Player player;
+    private final Player player;
+    private final BufferedImage sprite;
+    private final double speed;
+    private final int maxHp;
 
-    public Enemy(double x, double y, int h, int w, Player player) {
+    private int hp;
+    private int rotationAngle = 0;
+    private boolean alive = true;
+
+    public Enemy(double x, double y, int h, int w, Player player, String spritePath, int hp, double speed) {
         super(x, y, h, w);
         this.player = player;
+        this.sprite = loadSprite(spritePath);
+        this.hp = hp;
+        this.maxHp = hp;
+        this.speed = speed;
     }
 
     @Override
     public void update() {
-        double dx = player.getMiddlex() - (x + h / 2.0);
-        double dy = -player.getMiddley() - (y + h / 2.0);
+        if (!alive) {
+            return;
+        }
+
+        double targetX = player.getMiddlex();
+        double targetY = -player.getMiddley();
+        double centerX = x + w / 2.0;
+        double centerY = y + h / 2.0;
+
+        double dx = targetX - centerX;
+        double dy = targetY - centerY;
+
+        // Gira para mirar al jugador (misma convencion que el jugador: 0 = arriba)
+        rotationAngle = (int) Math.toDegrees(Math.atan2(dx, -dy));
 
         double dist = Math.hypot(dx, dy);
         if (dist > 1) {
-            double speed = 0.5;
             x += dx / dist * speed;
             y += dy / dist * speed;
         }
@@ -27,7 +62,54 @@ public class Enemy extends Entity {
 
     @Override
     public void draw(Graphics2D g2) {
-        g2.setColor(Color.RED);
-        g2.drawRect((int) x, (int) y, w,h);
+        if (!alive) {
+            return;
+        }
+
+        if (sprite != null) {
+            AffineTransform original = g2.getTransform();
+            g2.rotate(Math.toRadians(rotationAngle), x + w / 2.0, y + h / 2.0);
+            g2.drawImage(sprite, (int) x, (int) y, w, h, null);
+            g2.setTransform(original);
+        } else {
+            g2.setColor(Color.RED);
+            g2.drawRect((int) x, (int) y, w, h);
+        }
+    }
+
+    // Aplica dano. Cuando la vida llega a 0 el enemigo queda muerto.
+    public void takeDamage(int amount) {
+        if (!alive) {
+            return;
+        }
+
+        hp -= amount;
+        if (hp <= 0) {
+            hp = 0;
+            alive = false;
+        }
+    }
+
+    public boolean isAlive() {
+        return alive;
+    }
+
+    public int getHp() {
+        return hp;
+    }
+
+    public int getMaxHp() {
+        return maxHp;
+    }
+
+    private static BufferedImage loadSprite(String path) {
+        try (InputStream in = Enemy.class.getResourceAsStream(path)) {
+            if (in != null) {
+                return ImageIO.read(in);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return null;
     }
 }
