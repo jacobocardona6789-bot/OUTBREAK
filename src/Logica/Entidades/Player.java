@@ -233,6 +233,10 @@ public class Player extends Entity {
         return hp;
     }
 
+    public int getMaxHp() {
+        return Config.PLAYER_HP;
+    }
+
     public boolean isDead() {
         return dead;
     }

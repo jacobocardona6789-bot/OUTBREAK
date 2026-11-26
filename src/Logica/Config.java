@@ -100,6 +100,15 @@ public final class Config {
     public static final long ZOMBIE_RANDOM_SOUND_MAX_MS = 8000;    // sonido aleatorio de zombie: maximo
 
     // ------------------------------------------------------------------
+    // Barra de vida (HUD)
+    // ------------------------------------------------------------------
+    public static final String HEALTHBAR_SPRITE = "/Assets/healthbar.png";
+    public static final int HEALTHBAR_X = 20;        // posicion en pantalla (arriba-izquierda)
+    public static final int HEALTHBAR_Y = 20;
+    public static final double HEALTHBAR_SCALE = 2;  // 1 = tamano original del sprite (88x22)
+    public static final Color HEALTHBAR_FILL_COLOR = new Color(190, 40, 40);  // relleno de la vida
+
+    // ------------------------------------------------------------------
     // Controles (cada accion acepta dos teclas)
     // ------------------------------------------------------------------
     public static final int KEY_ROTATE_LEFT = KeyEvent.VK_A;

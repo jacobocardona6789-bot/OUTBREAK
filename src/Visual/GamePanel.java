@@ -15,6 +15,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.RenderingHints;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -48,6 +49,7 @@ public class GamePanel extends JPanel {
     private final Player player = new Player(
             Config.PLAYER_START_X, Config.PLAYER_START_Y, Config.PLAYER_SIZE, Config.PLAYER_SIZE);
     private final List<Enemy> enemies = new ArrayList<>();
+    private final HealthBar healthBar = new HealthBar();
 
     private final Random random = new Random();
     private long nextZombieSoundTime = System.currentTimeMillis() + Config.ZOMBIE_RANDOM_SOUND_MIN_MS;
@@ -258,7 +260,10 @@ public class GamePanel extends JPanel {
         g2.setColor(Color.BLACK);
         g2.fillRect(0, 0, screenW, screenH);
 
-        // Aqui va lo que renderiza
+        // Guarda la transformacion base para volver a ella al dibujar el HUD
+        AffineTransform base = g2.getTransform();
+
+        // Camara: centrada en el jugador (coordenadas del mundo)
         g2.translate(-player.getMiddlex() + screenW / 2, player.getMiddley() + screenH / 2);
 
         // Fondo anclado al mundo: se mueve junto a la camara
@@ -277,6 +282,11 @@ public class GamePanel extends JPanel {
         }
 
         player.draw(g2);
+
+        // Vuelve al espacio de pantalla y dibuja el HUD (barra de vida)
+        g2.setTransform(base);
+        healthBar.draw(g2, (double) player.getHp() / player.getMaxHp(),
+                Config.HEALTHBAR_X, Config.HEALTHBAR_Y, Config.HEALTHBAR_SCALE);
 
         // Pinta el frame
         g2.dispose();
