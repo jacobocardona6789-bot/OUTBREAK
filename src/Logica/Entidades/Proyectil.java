@@ -45,6 +45,10 @@ public class Proyectil extends Entity {
     private boolean active = true;
     private boolean charcaPuesta = false;
 
+    // ------------------------------------------------------------------
+    // Creacion
+    // ------------------------------------------------------------------
+
     public Proyectil(double x, double y, double vx, double vy, int damage) {
         this(x, y, vx, vy, damage, Tipo.ORBE, Config.ENEMY_BULLET_SIZE, Config.ENEMY_BULLET_LIFETIME_MS,
                 false, Config.CHARCA_SIZE, Config.CHARCA_DAMAGE, Config.CHARCA_DURATION_MS);
@@ -86,6 +90,10 @@ public class Proyectil extends Entity {
                 Config.CHARCA_SIZE, Config.CHARCA_DAMAGE, Config.CHARCA_DURATION_MS);
     }
 
+    // ------------------------------------------------------------------
+    // Ciclo de vida
+    // ------------------------------------------------------------------
+
     @Override
     public void update() {
         if (!active) {
@@ -97,6 +105,10 @@ public class Proyectil extends Entity {
             active = false;
         }
     }
+
+    // ------------------------------------------------------------------
+    // Dibujo
+    // ------------------------------------------------------------------
 
     @Override
     public void draw(Graphics2D g2) {
@@ -124,6 +136,10 @@ public class Proyectil extends Entity {
         };
     }
 
+    // ------------------------------------------------------------------
+    // Charca al caer
+    // ------------------------------------------------------------------
+
     // True una sola vez, cuando el proyectil ya ha caido (inactivo) y aun no ha
     // dejado su charca. GamePanel lo usa para crearla en el suelo.
     public boolean debeSoltarCharca() {
@@ -133,6 +149,10 @@ public class Proyectil extends Entity {
     public void marcarCharcaPuesta() {
         charcaPuesta = true;
     }
+
+    // ------------------------------------------------------------------
+    // Consultas
+    // ------------------------------------------------------------------
 
     public int getDamage() {
         return damage;
@@ -157,6 +177,10 @@ public class Proyectil extends Entity {
     public void setActive(boolean active) {
         this.active = active;
     }
+
+    // ------------------------------------------------------------------
+    // Recursos
+    // ------------------------------------------------------------------
 
     private static BufferedImage loadSprite(String path) {
         try (InputStream in = Proyectil.class.getResourceAsStream(path)) {

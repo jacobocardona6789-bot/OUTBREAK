@@ -16,6 +16,10 @@ public class KeyHandler extends KeyAdapter {
     private final Set<Integer> down = new HashSet<>();
     private final Set<Integer> pressed = new HashSet<>();
 
+    // ------------------------------------------------------------------
+    // Eventos del teclado
+    // ------------------------------------------------------------------
+
     @Override
     public synchronized void keyPressed(KeyEvent e) {
         int code = e.getKeyCode();
@@ -29,6 +33,10 @@ public class KeyHandler extends KeyAdapter {
     public synchronized void keyReleased(KeyEvent e) {
         down.remove(e.getKeyCode());
     }
+
+    // ------------------------------------------------------------------
+    // Consultas
+    // ------------------------------------------------------------------
 
     // Devuelve true si cualquiera de las teclas indicadas esta pulsada
     public synchronized boolean isDown(int... codes) {

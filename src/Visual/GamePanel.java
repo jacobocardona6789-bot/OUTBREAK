@@ -5,6 +5,7 @@ import Eventos.Musica;
 import Eventos.SoundPlayer;
 import Logica.Arma;
 import Logica.Config;
+import Logica.Geometria;
 import Logica.Oleadas;
 import Logica.Progreso;
 import Logica.Puntaje;
@@ -34,7 +35,6 @@ import java.awt.Image;
 import java.awt.MultipleGradientPaint;
 import java.awt.RadialGradientPaint;
 import java.awt.RenderingHints;
-import java.awt.event.KeyEvent;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
@@ -100,8 +100,8 @@ public class GamePanel extends JPanel {
 
     private final HealthBar healthBar = new HealthBar();
 
-    // Sprites de la interfaz (tienda)
-    private final BufferedImage panelSprite = Sprites.cargar(Config.UI_PANEL);
+    // Tienda del helicoptero (logica y dibujo)
+    private final Tienda tienda;
 
     private final Random random = new Random();
     private long nextZombieSoundTime = System.currentTimeMillis() + Config.ZOMBIE_RANDOM_SOUND_MIN_MS;
@@ -169,6 +169,7 @@ public class GamePanel extends JPanel {
         perro = progreso.companero()
                 ? new Perro(Config.PLAYER_START_X - 40, Config.PLAYER_START_Y - 40)
                 : null;
+        tienda = new Tienda(progreso, player);
 
         iniciarPartida();
         startGameThread();
@@ -395,7 +396,9 @@ public class GamePanel extends JPanel {
         try {
             // Con la tienda abierta el mundo se pausa; solo se atiende la tienda
             if (tiendaAbierta) {
-                actualizarTienda();
+                if (!tienda.actualizar(input)) {
+                    tiendaAbierta = false;
+                }
                 return;
             }
 
@@ -700,7 +703,7 @@ public class GamePanel extends JPanel {
                 if (!e.isAlive() || !b.puedeGolpear(e)) {
                     continue;
                 }
-                if (overlaps(b.getX(), b.getY(), b.getW(), b.getH(), e.getX(), e.getY(), e.getW(), e.getH())) {
+                if (Geometria.overlaps(b.getX(), b.getY(), b.getW(), b.getH(), e.getX(), e.getY(), e.getW(), e.getH())) {
                     e.takeDamage(b.getDamage());
                     b.registrarGolpe(e);
                     if (!b.isActive()) {
@@ -714,7 +717,7 @@ public class GamePanel extends JPanel {
         for (Enemy e : enemies) {
             for (Proyectil p : e.getProyectiles()) {
                 if (p.isActive()
-                        && overlaps(p.getX(), p.getY(), p.getW(), p.getH(), pxLeft, pyTop, player.getW(), player.getH())) {
+                        && Geometria.overlaps(p.getX(), p.getY(), p.getW(), p.getH(), pxLeft, pyTop, player.getW(), player.getH())) {
                     player.damage(p.getDamage());
                     p.setActive(false);
                 }
@@ -729,7 +732,7 @@ public class GamePanel extends JPanel {
 
         // Charcas: dano por tiempo mientras el jugador las pisa
         for (Charca c : charcas) {
-            if (overlaps(c.getX(), c.getY(), c.getW(), c.getH(), pxLeft, pyTop, player.getW(), player.getH())) {
+            if (Geometria.overlaps(c.getX(), c.getY(), c.getW(), c.getH(), pxLeft, pyTop, player.getW(), player.getH())) {
                 player.damage(c.getDano());
             }
         }
@@ -737,7 +740,7 @@ public class GamePanel extends JPanel {
         // Nubes de acido: dano leve y ralentizacion mientras el jugador las pisa
         for (Enemy e : enemies) {
             for (NubeAcido n : e.getNubes()) {
-                if (overlaps(n.getX(), n.getY(), n.getW(), n.getH(), pxLeft, pyTop, player.getW(), player.getH())) {
+                if (Geometria.overlaps(n.getX(), n.getY(), n.getW(), n.getH(), pxLeft, pyTop, player.getW(), player.getH())) {
                     player.damage(n.getDano());
                     player.ralentizar(n.getFactor(), n.getSlowMs());
                 }
@@ -749,7 +752,7 @@ public class GamePanel extends JPanel {
             if (!e.isAlive()) {
                 continue;
             }
-            if (!overlaps(pxLeft, pyTop, player.getW(), player.getH(), e.getX(), e.getY(), e.getW(), e.getH())) {
+            if (!Geometria.overlaps(pxLeft, pyTop, player.getW(), player.getH(), e.getX(), e.getY(), e.getW(), e.getH())) {
                 continue;
             }
             if (e == agarrador) {
@@ -779,12 +782,6 @@ public class GamePanel extends JPanel {
         enemies.removeIf(e -> !e.isAlive());
     }
 
-    // Comprueba si dos rectangulos (x, y, ancho, alto) se solapan
-    private static boolean overlaps(double ax, double ay, double aw, double ah,
-                                    double bx, double by, double bw, double bh) {
-        return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
-    }
-
     // ------------------------------------------------------------------
     // Colisiones con el mundo (bordes del mapa y helicoptero)
     // ------------------------------------------------------------------
@@ -803,7 +800,7 @@ public class GamePanel extends JPanel {
             // Jugador (centro en coordenadas del mundo)
             double pcx = player.getMiddlex();
             double pcy = -player.getMiddley();
-            double[] empujeJugador = separar(pcx - player.getW() / 2.0, pcy - player.getH() / 2.0,
+            double[] empujeJugador = Geometria.separar(pcx - player.getW() / 2.0, pcy - player.getH() / 2.0,
                     player.getW(), player.getH(), hx, hy, hw, hh);
             if (empujeJugador != null) {
                 player.desplazar(empujeJugador[0], empujeJugador[1]);
@@ -811,7 +808,7 @@ public class GamePanel extends JPanel {
 
             // Zombies
             for (Enemy e : enemies) {
-                double[] empujeEnemigo = separar(e.getX(), e.getY(), e.getW(), e.getH(), hx, hy, hw, hh);
+                double[] empujeEnemigo = Geometria.separar(e.getX(), e.getY(), e.getW(), e.getH(), hx, hy, hw, hh);
                 if (empujeEnemigo != null) {
                     e.setPosicion(e.getX() + empujeEnemigo[0], e.getY() + empujeEnemigo[1]);
                 }
@@ -836,157 +833,29 @@ public class GamePanel extends JPanel {
         // Jugador (centro en coordenadas del mundo)
         double jugadorX = player.getMiddlex();
         double jugadorY = -player.getMiddley();
-        double nuevoX = clamp(jugadorX, minX + player.getW() / 2.0, maxX - player.getW() / 2.0);
-        double nuevoY = clamp(jugadorY, minY + player.getH() / 2.0, maxY - player.getH() / 2.0);
+        double nuevoX = Geometria.clamp(jugadorX, minX + player.getW() / 2.0, maxX - player.getW() / 2.0);
+        double nuevoY = Geometria.clamp(jugadorY, minY + player.getH() / 2.0, maxY - player.getH() / 2.0);
         if (nuevoX != jugadorX || nuevoY != jugadorY) {
             player.desplazar(nuevoX - jugadorX, nuevoY - jugadorY);
         }
 
         // Zombies (x, y = esquina superior-izquierda en coordenadas del mundo)
         for (Enemy e : enemies) {
-            double ex = clamp(e.getX(), minX, maxX - e.getW());
-            double ey = clamp(e.getY(), minY, maxY - e.getH());
+            double ex = Geometria.clamp(e.getX(), minX, maxX - e.getW());
+            double ey = Geometria.clamp(e.getY(), minY, maxY - e.getH());
             if (ex != e.getX() || ey != e.getY()) {
                 e.setPosicion(ex, ey);
             }
         }
     }
 
-    // Si "a" y "b" se solapan, devuelve el desplazamiento minimo para sacar a "a"
-    // fuera de "b" (el eje que menos haya que mover). Si no se solapan, null.
-    private static double[] separar(double ax, double ay, double aw, double ah,
-                                    double bx, double by, double bw, double bh) {
-        if (!overlaps(ax, ay, aw, ah, bx, by, bw, bh)) {
-            return null;
-        }
-        double aLaDerecha = (bx + bw) - ax;      // empujar "a" hacia la derecha
-        double aLaIzquierda = (ax + aw) - bx;    // empujar "a" hacia la izquierda
-        double haciaAbajo = (by + bh) - ay;      // empujar "a" hacia abajo
-        double haciaArriba = (ay + ah) - by;     // empujar "a" hacia arriba
-
-        double dx = aLaDerecha < aLaIzquierda ? aLaDerecha : -aLaIzquierda;
-        double dy = haciaAbajo < haciaArriba ? haciaAbajo : -haciaArriba;
-
-        // Se anade 1 px para que quede claramente fuera (el jugador se dibuja
-        // con la posicion redondeada y si no podria quedar medio pixel dentro).
-        if (Math.abs(dx) <= Math.abs(dy)) {
-            return new double[]{dx + Math.signum(dx), 0};
-        }
-        return new double[]{0, dy + Math.signum(dy)};
-    }
-
-    private static double clamp(double v, double min, double max) {
-        return Math.max(min, Math.min(max, v));
-    }
-
     // ------------------------------------------------------------------
     // Tienda
     // ------------------------------------------------------------------
 
-    private void actualizarTienda() {
-        if (input.wasPressed(Config.KEY_INTERACT, KeyEvent.VK_ESCAPE)) {
-            tiendaAbierta = false;
-            SoundPlayer.play(Config.SOUND_TIENDA_CERRAR);
-            return;
-        }
-
-        // Cambiar de ranura activa (con Q): el arma que compres/equipes ira a esa
-        // ranura y tambien es el arma a la que se le compra municion.
-        if (input.wasPressed(Config.KEY_SWITCH_WEAPON)) {
-            progreso.alternarRanura();
-            player.alCambiarArma();
-            return;
-        }
-
-        // Consumibles: teclas 1..4
-        for (int i = 0; i < 4; i++) {
-            if (input.wasPressed(KeyEvent.VK_1 + i)) {
-                comprar(i);
-                return;
-            }
-        }
-
-        // Volver a la pistola: tecla 0
-        if (input.wasPressed(KeyEvent.VK_0)) {
-            equiparArma(0);
-            return;
-        }
-
-        // Armas: teclas 5..8 para las armas 1..4 (comprar o equipar)
-        for (int i = 1; i < Arma.cantidad(); i++) {
-            if (input.wasPressed(KeyEvent.VK_0 + 4 + i)) {
-                comprarOEquiparArma(i);
-                return;
-            }
-        }
-    }
-
-    // Tecla que compra/equipa el arma indicada (5, 6, 7, 8...)
-    public static int teclaArma(int indice) {
-        return KeyEvent.VK_0 + 4 + indice;
-    }
-
-    // Compra el arma si no la tienes y la equipa; si ya la tienes, solo la equipa
-    private void comprarOEquiparArma(int indice) {
-        if (progreso.tieneArma(indice)) {
-            equiparArma(indice);
-        } else if (progreso.comprarArma(indice)) {
-            SoundPlayer.play(Config.SOUND_TIENDA_COMPRAR);
-            equiparArma(indice);
-        }
-    }
-
-    private void equiparArma(int indice) {
-        if (progreso.tieneArma(indice)) {
-            progreso.equiparArma(indice);
-            player.alCambiarArma();
-        }
-    }
-
-    private int precio(int base) {
-        return (int) Math.round(base * progreso.descuentoTienda());
-    }
-
+    // Compra un suministro de la tienda (la logica vive en {@link Tienda}).
     private void comprar(int opcion) {
-        boolean ok = false;
-        switch (opcion) {
-            case 0 -> {
-                int p = precio(Config.SHOP_PRICE_HEAL);
-                if (progreso.getPuntos() >= p && player.getHp() < player.getMaxHp()) {
-                    progreso.restarPuntos(p);
-                    player.curar((int) Math.round(Config.SHOP_HEAL_AMOUNT * progreso.multiplicadorBotiquin()));
-                    ok = true;
-                }
-            }
-            case 1 -> {
-                int p = precio(Config.SHOP_PRICE_AMMO);
-                if (progreso.getPuntos() >= p && progreso.darPaqueteMunicion()) {
-                    progreso.restarPuntos(p);
-                    ok = true;
-                }
-            }
-            case 2 -> {
-                int p = precio(Config.SHOP_PRICE_MAXHP);
-                if (progreso.getPuntos() >= p && player.puedeSubirMaxHp()) {
-                    progreso.restarPuntos(p);
-                    player.subirMaxHp(Config.SHOP_MAXHP_AMOUNT);
-                    ok = true;
-                }
-            }
-            case 3 -> {
-                int p = precio(Config.SHOP_PRICE_MINES);
-                if (progreso.getPuntos() >= p) {
-                    progreso.restarPuntos(p);
-                    player.addMinas(Config.SHOP_MINES_AMOUNT);
-                    ok = true;
-                }
-            }
-            default -> {
-            }
-        }
-        if (ok) {
-            SoundPlayer.play(Config.SOUND_TIENDA_COMPRAR);
-        }
+        tienda.comprar(opcion);
     }
 
     // ------------------------------------------------------------------
@@ -1062,7 +931,7 @@ public class GamePanel extends JPanel {
 
         double distTienda = heli.distanciaA(player.getMiddlex(), -player.getMiddley());
         if (tiendaAbierta) {
-            drawTienda(g2);
+            tienda.dibujar(g2, screenW, screenH);
         } else if (enDescanso && heli.isAterrizado() && distTienda <= Config.HELI_INTERACT_RADIUS) {
             drawTextoCentrado(g2, "Pulsa E para abrir la tienda", screenH - 60, new Color(255, 140, 140));
         }
@@ -1190,125 +1059,6 @@ public class GamePanel extends JPanel {
         return progreso.getRanuraActiva() == ranura ? ">" + nombre + "<" : nombre;
     }
 
-    private void drawTienda(Graphics2D g2) {
-        g2.setColor(new Color(0, 0, 0, 190));
-        g2.fillRect(0, 0, screenW, screenH);
-
-        int w = 700;
-        int h = 548;
-        int x = (screenW - w) / 2;
-        int y = (screenH - h) / 2;
-
-        // Panel con sprite (9-slice)
-        Sprites.dibujar9(g2, panelSprite, x, y, w, h, Config.UI_PANEL_BORDE);
-
-        // Cabecera
-        g2.setFont(Fuente.get(Font.BOLD, 26));
-        g2.setColor(new Color(255, 255, 255));
-        drawTextoCentradoEn(g2, "TIENDA  (Helicoptero)", x + w / 2, y + 46);
-
-        g2.setFont(Fuente.get(Font.BOLD, 20));
-        g2.setColor(new Color(255, 174, 174));
-        drawTextoCentradoEn(g2, "Puntos: " + progreso.getPuntos(), x + w / 2, y + 78);
-
-        int colIzq = x + 44;
-        int colDer = x + w - 44;
-
-        // --- Suministros ---
-        g2.setFont(Fuente.get(Font.BOLD, 16));
-        g2.setColor(new Color(188, 90, 90));
-        g2.drawString("SUMINISTROS", colIzq, y + 112);
-
-        int fy = y + 142;
-        int salto = 32;
-        filaTienda(g2, colIzq, colDer, fy,
-                "[1] Curar " + Config.SHOP_HEAL_AMOUNT + " de vida  (" + player.getHp() + "/" + player.getMaxHp() + ")",
-                precio(Config.SHOP_PRICE_HEAL) + " pts");
-        String textoMunicion;
-        if (player.municionInfinita()) {
-            textoMunicion = "[2] Municion  (Q: elige un arma con reserva)";
-        } else {
-            Arma activa = progreso.armaActual();
-            textoMunicion = "[2] +" + activa.paqueteMunicion + " balas de " + activa.nombre
-                    + "  (" + player.getReserva() + "/" + activa.reservaMax + ")";
-        }
-        filaTienda(g2, colIzq, colDer, fy + salto, textoMunicion, precio(Config.SHOP_PRICE_AMMO) + " pts");
-        filaTienda(g2, colIzq, colDer, fy + salto * 2,
-                "[3] +" + Config.SHOP_MAXHP_AMOUNT + " de vida maxima  (tope +" + Config.SHOP_MAXHP_CAP
-                        + ", llevas +" + player.getMaxHpComprada() + ")",
-                precio(Config.SHOP_PRICE_MAXHP) + " pts");
-        filaTienda(g2, colIzq, colDer, fy + salto * 3,
-                "[4] +" + Config.SHOP_MINES_AMOUNT + " minas", precio(Config.SHOP_PRICE_MINES) + " pts");
-
-        // --- Armas ---
-        int seccionArmas = fy + salto * 3 + 30;
-        g2.setFont(Fuente.get(Font.BOLD, 16));
-        g2.setColor(new Color(188, 90, 90));
-        g2.drawString("ARMAS  (2 ranuras: Q cambia la activa)", colIzq, seccionArmas);
-
-        int filaArma = seccionArmas + 28;
-        int saltoArma = 36;
-        for (int i = 0; i < Arma.cantidad(); i++) {
-            drawFilaArma(g2, x, w, filaArma + i * saltoArma, i);
-        }
-
-        // Pie
-        g2.setFont(Fuente.get(Font.BOLD, 15));
-        g2.setColor(new Color(200, 200, 200));
-        drawTextoCentradoEn(g2, "Q cambia de ranura   \u00b7   E / ESC para salir", x + w / 2, y + h - 24);
-    }
-
-    // Dibuja una fila de suministro (texto a la izquierda, precio a la derecha)
-    private void filaTienda(Graphics2D g2, int xIzq, int xDer, int y, String izq, String der) {
-        g2.setFont(Fuente.get(Font.PLAIN, 16));
-        g2.setColor(Color.WHITE);
-        g2.drawString(izq, xIzq, y);
-
-        g2.setFont(Fuente.get(Font.BOLD, 16));
-        g2.setColor(new Color(230, 235, 245));
-        g2.drawString(der, xDer - g2.getFontMetrics().stringWidth(der), y);
-    }
-
-    // Dibuja una fila de arma: tecla, icono, nombre y estado/precio
-    private void drawFilaArma(Graphics2D g2, int x, int w, int y, int indice) {
-        Arma arma = Arma.porIndice(indice);
-        String tecla = "[" + (indice == 0 ? "0" : String.valueOf(indice + 4)) + "]";
-
-        g2.setFont(Fuente.get(Font.BOLD, 16));
-        g2.setColor(new Color(255, 174, 174));
-        g2.drawString(tecla, x + 44, y);
-
-        if (arma.imagen != null) {
-            g2.drawImage(arma.imagen, x + 84, y - 20, 26, 26, null);
-        }
-
-        g2.setFont(Fuente.get(Font.PLAIN, 16));
-        g2.setColor(Color.WHITE);
-        g2.drawString(arma.nombre, x + 122, y);
-
-        int ranura = progreso.ranuraDeArma(indice);
-        String estado;
-        Color color;
-        if (ranura >= 0 && ranura == progreso.getRanuraActiva()) {
-            estado = "Ranura " + (ranura + 1) + " (activa)";
-            color = new Color(255, 0, 0);
-        } else if (ranura >= 0) {
-            estado = "Ranura " + (ranura + 1);
-            color = new Color(150, 210, 150);
-        } else if (progreso.tieneArma(indice)) {
-            estado = "Equipar";
-            color = new Color(255, 255, 255);
-        } else {
-            int p = precio(arma.precio);
-            estado = p + " pts";
-            color = progreso.getPuntos() >= p ? new Color(230, 235, 245) : new Color(230, 130, 130);
-        }
-
-        g2.setFont(Fuente.get(Font.BOLD, 16));
-        g2.setColor(color);
-        g2.drawString(estado, x + w - 44 - g2.getFontMetrics().stringWidth(estado), y);
-    }
-
     private void drawTextoCentrado(Graphics2D g2, String texto, int y, Color color) {
         g2.setFont(Fuente.get(Font.BOLD, 16));
         g2.setColor(color);
@@ -1316,8 +1066,7 @@ public class GamePanel extends JPanel {
     }
 
     private void drawTextoCentradoEn(Graphics2D g2, String texto, int cx, int y) {
-        int w = g2.getFontMetrics().stringWidth(texto);
-        g2.drawString(texto, cx - w / 2, y);
+        Ui.centrar(g2, texto, cx, y);
     }
 
     // Pone el buffered image en el panel

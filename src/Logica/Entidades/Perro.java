@@ -26,6 +26,10 @@ public class Perro extends Entity {
         super(x, y, Config.DOG_SIZE, Config.DOG_SIZE);
     }
 
+    // ------------------------------------------------------------------
+    // Actualizacion
+    // ------------------------------------------------------------------
+
     public void update(Player player, List<Enemy> enemies) {
         double cx = x + w / 2.0;
         double cy = y + h / 2.0;
@@ -74,6 +78,10 @@ public class Perro extends Entity {
         }
     }
 
+    // ------------------------------------------------------------------
+    // Dibujo
+    // ------------------------------------------------------------------
+
     @Override
     public void draw(Graphics2D g2) {
         if (sprite != null) {
@@ -86,6 +94,10 @@ public class Perro extends Entity {
             g2.fillRect((int) x, (int) y, w, h);
         }
     }
+
+    // ------------------------------------------------------------------
+    // Recursos
+    // ------------------------------------------------------------------
 
     private static BufferedImage loadSprite(String path) {
         try (InputStream in = Perro.class.getResourceAsStream(path)) {

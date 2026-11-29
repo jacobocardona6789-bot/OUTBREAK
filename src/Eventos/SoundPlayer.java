@@ -30,6 +30,10 @@ public final class SoundPlayer {
     private SoundPlayer() {
     }
 
+    // ------------------------------------------------------------------
+    // Reproduccion
+    // ------------------------------------------------------------------
+
     // Reproduce el sonido indicado (ruta de recurso, ej. "/Assets/Audio/x.wav")
     public static void play(String resourcePath) {
         if (!Config.SOUND_ENABLED || resourcePath == null || resourcePath.isEmpty()) {
@@ -43,6 +47,10 @@ public final class SoundPlayer {
 
         new Thread(() -> playBytes(data), "sfx").start();
     }
+
+    // ------------------------------------------------------------------
+    // Carga y reproduccion de audio
+    // ------------------------------------------------------------------
 
     // Lee el archivo de audio del classpath (una sola vez por ruta)
     private static byte[] load(String resourcePath) {

@@ -38,12 +38,20 @@ public class Charca extends Entity {
         this.duracionMs = duracionMs;
     }
 
+    // ------------------------------------------------------------------
+    // Ciclo de vida
+    // ------------------------------------------------------------------
+
     @Override
     public void update() {
         if (System.currentTimeMillis() - creada > duracionMs) {
             active = false;
         }
     }
+
+    // ------------------------------------------------------------------
+    // Dibujo
+    // ------------------------------------------------------------------
 
     @Override
     public void draw(Graphics2D g2) {
@@ -66,6 +74,10 @@ public class Charca extends Entity {
         g2.setComposite(original);
     }
 
+    // ------------------------------------------------------------------
+    // Consultas
+    // ------------------------------------------------------------------
+
     public int getDano() {
         return dano;
     }
@@ -73,6 +85,10 @@ public class Charca extends Entity {
     public boolean isActive() {
         return active;
     }
+
+    // ------------------------------------------------------------------
+    // Recursos
+    // ------------------------------------------------------------------
 
     private static BufferedImage loadSprite(String path) {
         try (InputStream in = Charca.class.getResourceAsStream(path)) {

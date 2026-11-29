@@ -13,6 +13,10 @@ import java.util.List;
  */
 public final class Habilidades {
 
+    // ------------------------------------------------------------------
+    // Datos del arbol
+    // ------------------------------------------------------------------
+
     public enum Rama { CENTRO, ATAQUE, DEFENSA, MOVILIDAD, ECONOMIA, UTILIDAD }
 
     /** Un nodo del arbol. */
@@ -47,6 +51,10 @@ public final class Habilidades {
 
     private static final List<Nodo> NODOS = new ArrayList<>();
     private static final Nodo[] POR_ID = new Nodo[26];
+
+    // ------------------------------------------------------------------
+    // Definicion de nodos
+    // ------------------------------------------------------------------
 
     static {
         agregar(0, Rama.CENTRO, "-", "Centro", "Punto de partida del arbol.", 0, new int[]{}, false, 0, 0);
@@ -90,6 +98,10 @@ public final class Habilidades {
                         "Colocas una torreta cada 3 rondas"});
     }
 
+    // ------------------------------------------------------------------
+    // Construccion
+    // ------------------------------------------------------------------
+
     // Agrega una rama completa: niveles 1, 2, 3a, 3b y Especial
     private static void agregarRama(Rama rama, int idBase, double angulo,
                                     String[] nombres, String[] efectos) {
@@ -116,6 +128,10 @@ public final class Habilidades {
         NODOS.add(n);
         POR_ID[id] = n;
     }
+
+    // ------------------------------------------------------------------
+    // Consultas
+    // ------------------------------------------------------------------
 
     public static List<Nodo> nodos() {
         return NODOS;

@@ -342,10 +342,7 @@ public class ArbolHabilidadesPanel extends JPanel {
 
     // Dibuja una imagen centrada en (cx, cy) con el tamano indicado
     private void dibujarCentrado(Graphics2D g2, BufferedImage img, int cx, int cy, int tam) {
-        if (img == null) {
-            return;
-        }
-        g2.drawImage(img, cx - tam / 2, cy - tam / 2, tam, tam, null);
+        Ui.dibujarCentrado(g2, img, cx, cy, tam);
     }
 
     private void drawCabecera(Graphics2D g2) {
@@ -364,14 +361,8 @@ public class ArbolHabilidadesPanel extends JPanel {
     }
 
     private void dibujarBoton(Graphics2D g2, Rectangle r, String texto) {
-        boolean hover = r.contains(mouseX, mouseY);
-        BufferedImage sprite = hover ? botonHoverSprite : botonSprite;
-        Sprites.dibujar9(g2, sprite, r.x, r.y, r.width, r.height, Config.UI_BOTON_BORDE);
-
-        g2.setColor(Color.WHITE);
-        g2.setFont(Fuente.get(Font.BOLD, 18));
-        int ty = r.y + r.height / 2 + 7;
-        drawCentrado(g2, texto, r.x + r.width / 2, ty);
+        Ui.dibujarBoton(g2, r, texto, botonSprite, botonHoverSprite,
+                r.contains(mouseX, mouseY), 18);
     }
 
     private void drawTooltip(Graphics2D g2, Habilidades.Nodo n) {
@@ -420,15 +411,7 @@ public class ArbolHabilidadesPanel extends JPanel {
         bx = Math.max(6, bx);
         by = Math.max(6, by);
 
-        if (panelSprite != null) {
-            Sprites.dibujar9(g2, panelSprite, bx, by, cajaW, cajaH, Config.UI_PANEL_BORDE);
-        } else {
-            g2.setColor(new Color(10, 12, 16, 235));
-            g2.fillRoundRect(bx, by, cajaW, cajaH, 12, 12);
-        }
-        g2.setColor(new Color(120, 130, 150));
-        g2.setStroke(new BasicStroke(2f));
-        g2.drawRoundRect(bx, by, cajaW, cajaH, 12, 12);
+        Ui.dibujarCaja(g2, new Rectangle(bx, by, cajaW, cajaH), panelSprite);
 
         int ty = by + pad + 16;
         g2.setFont(Fuente.get(Font.BOLD, 16));
@@ -464,7 +447,6 @@ public class ArbolHabilidadesPanel extends JPanel {
     }
 
     private void drawCentrado(Graphics2D g2, String texto, int cx, int y) {
-        int w = g2.getFontMetrics().stringWidth(texto);
-        g2.drawString(texto, cx - w / 2, y);
+        Ui.centrar(g2, texto, cx, y);
     }
 }

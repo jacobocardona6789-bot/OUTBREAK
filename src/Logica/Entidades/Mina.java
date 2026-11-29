@@ -25,6 +25,10 @@ public class Mina extends Entity {
         super(x, y, Config.MINE_SIZE, Config.MINE_SIZE);
     }
 
+    // ------------------------------------------------------------------
+    // Actualizacion
+    // ------------------------------------------------------------------
+
     // Devuelve true cuando la mina ya no debe dibujarse (ha explotado)
     public boolean update(List<Enemy> enemies) {
         if (exploded) {
@@ -46,6 +50,10 @@ public class Mina extends Entity {
         return false;
     }
 
+    // ------------------------------------------------------------------
+    // Explosion
+    // ------------------------------------------------------------------
+
     private void explotar(List<Enemy> enemies) {
         exploded = true;
         double cx = x + w / 2.0;
@@ -62,6 +70,10 @@ public class Mina extends Entity {
         SoundPlayer.play(Config.SOUND_COMMON_DEAD);
     }
 
+    // ------------------------------------------------------------------
+    // Dibujo
+    // ------------------------------------------------------------------
+
     @Override
     public void draw(Graphics2D g2) {
         if (sprite != null) {
@@ -73,6 +85,10 @@ public class Mina extends Entity {
             g2.fillOval((int) x + w / 2 - 2, (int) y + h / 2 - 2, 4, 4);
         }
     }
+
+    // ------------------------------------------------------------------
+    // Recursos
+    // ------------------------------------------------------------------
 
     private static BufferedImage loadSprite(String path) {
         try (InputStream in = Mina.class.getResourceAsStream(path)) {

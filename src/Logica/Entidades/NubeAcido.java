@@ -44,12 +44,20 @@ public class NubeAcido extends Entity {
         this.slowMs = slowMs;
     }
 
+    // ------------------------------------------------------------------
+    // Ciclo de vida
+    // ------------------------------------------------------------------
+
     @Override
     public void update() {
         if (System.currentTimeMillis() - creada > duracionMs) {
             active = false;
         }
     }
+
+    // ------------------------------------------------------------------
+    // Dibujo
+    // ------------------------------------------------------------------
 
     @Override
     public void draw(Graphics2D g2) {
@@ -72,6 +80,10 @@ public class NubeAcido extends Entity {
         g2.setComposite(original);
     }
 
+    // ------------------------------------------------------------------
+    // Consultas
+    // ------------------------------------------------------------------
+
     public int getDano() {
         return dano;
     }
@@ -87,6 +99,10 @@ public class NubeAcido extends Entity {
     public boolean isActive() {
         return active;
     }
+
+    // ------------------------------------------------------------------
+    // Recursos
+    // ------------------------------------------------------------------
 
     private static BufferedImage loadSprite(String path) {
         try (InputStream in = NubeAcido.class.getResourceAsStream(path)) {

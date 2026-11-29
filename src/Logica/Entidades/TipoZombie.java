@@ -46,6 +46,10 @@ public final class TipoZombie {
         this.sonidoAmbiente = sonidoAmbiente;
     }
 
+    // ------------------------------------------------------------------
+    // Tipos de oleada
+    // ------------------------------------------------------------------
+
     public static TipoZombie normal() {
         return new TipoZombie("Zombie", Config.ENEMY_SPRITE, Config.ENEMY_HP, Config.ENEMY_SPEED,
                 Config.ENEMY_CONTACT_DAMAGE, Config.ENEMY_POINTS, Config.ENEMY_SIZE, false, false, false,
@@ -97,6 +101,10 @@ public final class TipoZombie {
                 Config.ENEMY_SIZE, false, false, false, Habilidad.FANTASMA,
                 Config.SOUND_ZOMBIE_FANTASMA_HIT, Config.SOUND_ZOMBIE_FANTASMA_DEAD, Config.SOUND_ZOMBIE_FANTASMA_IDLE);
     }
+
+    // ------------------------------------------------------------------
+    // Generacion
+    // ------------------------------------------------------------------
 
     // Tipos que pueden salir en las oleadas. El indice coincide con las tablas
     // Config.ZOMBIE_SPAWN_PESO y Config.ZOMBIE_SPAWN_RONDA_MIN.

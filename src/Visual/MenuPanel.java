@@ -7,8 +7,6 @@ import Logica.Records;
 
 import javax.swing.JPanel;
 import javax.swing.Timer;
-import java.awt.AlphaComposite;
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -457,47 +455,19 @@ public class MenuPanel extends JPanel {
     // ------------------------------------------------------------------
 
     private void dibujarBoton(Graphics2D g2, Rectangle r, String texto) {
-        boolean hover = r.contains(mouseX, mouseY);
-        BufferedImage sprite = hover ? botonHoverSprite : botonSprite;
-        Sprites.dibujar9(g2, sprite, r.x, r.y, r.width, r.height, Config.UI_BOTON_BORDE);
-        if (sprite == null) {
-            g2.setColor(hover ? new Color(70, 78, 96) : new Color(44, 48, 58));
-            g2.fillRoundRect(r.x, r.y, r.width, r.height, 12, 12);
-        }
-        g2.setColor(Color.WHITE);
-        g2.setFont(Fuente.get(Font.BOLD, 22));
-        centrar(g2, texto, r.x + r.width / 2, r.y + r.height / 2 + 8);
+        Ui.dibujarBoton(g2, r, texto, botonSprite, botonHoverSprite,
+                r.contains(mouseX, mouseY), 22);
     }
 
     private void dibujarCaja(Graphics2D g2, Rectangle r) {
-        if (panelSprite != null) {
-            Sprites.dibujar9(g2, panelSprite, r.x, r.y, r.width, r.height, Config.UI_PANEL_BORDE);
-        } else {
-            g2.setColor(new Color(10, 12, 16, 235));
-            g2.fillRoundRect(r.x, r.y, r.width, r.height, 12, 12);
-        }
-        g2.setColor(new Color(120, 130, 150));
-        g2.setStroke(new BasicStroke(2f));
-        g2.drawRoundRect(r.x, r.y, r.width, r.height, 12, 12);
+        Ui.dibujarCaja(g2, r, panelSprite);
     }
 
-    // Dibuja una imagen centrada en (cx, cy) escalada para caber en maxW x maxH
     private void dibujarEscalado(Graphics2D g2, BufferedImage img, int cx, int cy, int maxW, int maxH) {
-        if (img == null) {
-            return;
-        }
-        double esc = Math.min(maxW / (double) img.getWidth(), maxH / (double) img.getHeight());
-        int w = (int) (img.getWidth() * esc);
-        int h = (int) (img.getHeight() * esc);
-        g2.setComposite(AlphaComposite.SrcOver);
-        g2.drawImage(img, cx - w / 2, cy - h / 2, w, h, null);
+        Ui.dibujarEscalado(g2, img, cx, cy, maxW, maxH);
     }
 
     private void centrar(Graphics2D g2, String texto, int cx, int y) {
-        if (texto == null) {
-            return;
-        }
-        int w = g2.getFontMetrics().stringWidth(texto);
-        g2.drawString(texto, cx - w / 2, y);
+        Ui.centrar(g2, texto, cx, y);
     }
 }

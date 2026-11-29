@@ -33,6 +33,10 @@ public final class Musica {
     private Musica() {
     }
 
+    // ------------------------------------------------------------------
+    // Reproduccion
+    // ------------------------------------------------------------------
+
     // Reproduce (en bucle) la pista indicada. Si ya suena, no hace nada.
     public static synchronized void reproducir(String ruta) {
         if (!Config.MUSICA_ENABLED || ruta == null || ruta.isEmpty()) {
@@ -77,6 +81,10 @@ public final class Musica {
         pistaActual = null;
     }
 
+    // ------------------------------------------------------------------
+    // Seleccion de pista
+    // ------------------------------------------------------------------
+
     // Devuelve la pista que corresponde a la ronda: los minibosses usan las 3
     // pistas de miniboss y las rondas normales rotan entre las 5.
     public static String pistaParaRonda(int ronda, boolean miniboss) {
@@ -95,6 +103,10 @@ public final class Musica {
         }
         return Config.MUSICA_RONDAS[i];
     }
+
+    // ------------------------------------------------------------------
+    // Utilidades internas
+    // ------------------------------------------------------------------
 
     // Aplica el volumen de Config al clip
     private static void aplicarVolumen(Clip clip) {

@@ -42,11 +42,19 @@ public class Bullet extends Entity {
         DebriService.removeBullet(Config.BULLET_LIFETIME_SECONDS, this);
     }
 
+    // ------------------------------------------------------------------
+    // Ciclo de vida
+    // ------------------------------------------------------------------
+
     @Override
     public void update() {
         x += vx;
         y += vy;
     }
+
+    // ------------------------------------------------------------------
+    // Dibujo
+    // ------------------------------------------------------------------
 
     @Override
     public void draw(Graphics2D g2) {
@@ -62,6 +70,10 @@ public class Bullet extends Entity {
         }
     }
 
+    // ------------------------------------------------------------------
+    // Impactos
+    // ------------------------------------------------------------------
+
     // True si la bala sigue activa y todavia no golpeo a ese enemigo
     public boolean puedeGolpear(Enemy e) {
         return active && !golpeados.contains(e);
@@ -74,6 +86,10 @@ public class Bullet extends Entity {
             setActive(false);
         }
     }
+
+    // ------------------------------------------------------------------
+    // Estado y consultas
+    // ------------------------------------------------------------------
 
     public void setActive(boolean active) {
         this.active = active;
@@ -92,6 +108,10 @@ public class Bullet extends Entity {
     public int getDamage() {
         return damage;
     }
+
+    // ------------------------------------------------------------------
+    // Recursos
+    // ------------------------------------------------------------------
 
     private static BufferedImage loadSprite() {
         try (InputStream in = Bullet.class.getResourceAsStream(Config.BULLET_SPRITE)) {

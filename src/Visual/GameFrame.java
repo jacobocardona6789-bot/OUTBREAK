@@ -37,6 +37,10 @@ public class GameFrame {
         frame.setVisible(true);
     }
 
+    // ------------------------------------------------------------------
+    // Navegacion entre pantallas
+    // ------------------------------------------------------------------
+
     // Menu principal (presentacion + opciones + nombre del jugador)
     public void mostrarMenu() {
         detenerJuego();
@@ -78,6 +82,10 @@ public class GameFrame {
                 Config.SCREEN_HEIGHT * Config.SCALE, resultado, this::mostrarMenu);
         mostrar(fin);
     }
+
+    // ------------------------------------------------------------------
+    // Utilidades
+    // ------------------------------------------------------------------
 
     // Para los hilos del juego antes de cambiar de panel
     private void detenerJuego() {

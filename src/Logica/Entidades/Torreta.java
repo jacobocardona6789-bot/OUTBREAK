@@ -30,6 +30,10 @@ public class Torreta extends Entity {
         super(x, y, Config.TURRET_SIZE, Config.TURRET_SIZE);
     }
 
+    // ------------------------------------------------------------------
+    // Actualizacion
+    // ------------------------------------------------------------------
+
     public void update(List<Enemy> enemies) {
         double cx = x + w / 2.0;
         double cy = y + h / 2.0;
@@ -62,6 +66,10 @@ public class Torreta extends Entity {
         }
     }
 
+    // ------------------------------------------------------------------
+    // Dibujo
+    // ------------------------------------------------------------------
+
     @Override
     public void draw(Graphics2D g2) {
         double cx = x + w / 2.0;
@@ -85,6 +93,10 @@ public class Torreta extends Entity {
             g2.setTransform(original);
         }
     }
+
+    // ------------------------------------------------------------------
+    // Recursos
+    // ------------------------------------------------------------------
 
     private static BufferedImage loadSprite(String path) {
         try (InputStream in = Torreta.class.getResourceAsStream(path)) {

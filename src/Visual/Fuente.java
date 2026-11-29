@@ -18,6 +18,10 @@ public final class Fuente {
 
     private static final Font BASE;
 
+    // ------------------------------------------------------------------
+    // Carga de la fuente
+    // ------------------------------------------------------------------
+
     static {
         Font f = null;
         try (InputStream in = Fuente.class.getResourceAsStream(Config.FUENTE_PATH)) {
@@ -35,6 +39,10 @@ public final class Fuente {
 
     private Fuente() {
     }
+
+    // ------------------------------------------------------------------
+    // Uso
+    // ------------------------------------------------------------------
 
     // Devuelve la fuente del juego con el estilo y tamano indicados
     public static Font get(int estilo, float tamano) {

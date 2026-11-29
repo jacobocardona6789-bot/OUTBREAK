@@ -55,8 +55,6 @@ public final class Config {
     // -----------------------------------------------------------------
     // Enemigo normal
     // ------------------------------------------------------------------
-    public static final int ENEMY_START_X = 150;
-    public static final int ENEMY_START_Y = 150;
     public static final int ENEMY_SIZE = 61;
     public static final double ENEMY_SPEED = 1.8;
     public static final int ENEMY_HP = 25;
@@ -66,8 +64,6 @@ public final class Config {
     // ------------------------------------------------------------------
     // Enemigo pesado (mas vida y mas lento, sprite distinto)
     // ------------------------------------------------------------------
-    public static final int ENEMY_HEAVY_START_X = -200;
-    public static final int ENEMY_HEAVY_START_Y = 150;
     public static final double ENEMY_HEAVY_SPEED = 1;
     public static final int ENEMY_HEAVY_HP = 75;
     public static final String ENEMY_HEAVY_SPRITE = "/Assets/enemyshield.png";
@@ -90,7 +86,7 @@ public final class Config {
     public static final Color DAMAGE_FLASH_COLOR = new Color(97, 22, 22);
 
     // ------------------------------------------------------------------
-    // Sonidos (placeholders .wav: reemplazalos por tus propios audios)
+    // Sonidos
     // ------------------------------------------------------------------
     public static final boolean SOUND_ENABLED = true;         // interruptor general
     public static final String SOUND_ZOMBIE_RANDOM = "/Assets/Audio/zombie_random.wav";
@@ -176,7 +172,7 @@ public final class Config {
     public static final Color HEALTHBAR_FILL_COLOR = new Color(190, 40, 40);  // relleno de la vida
 
     // ------------------------------------------------------------------
-    // Controles (cada accion acepta dos teclas)
+    // Controles
     // ------------------------------------------------------------------
     public static final int KEY_ROTATE_LEFT = KeyEvent.VK_A;
     public static final int KEY_ROTATE_LEFT_ALT = KeyEvent.VK_LEFT;
@@ -191,7 +187,6 @@ public final class Config {
     public static final int KEY_RELOAD = KeyEvent.VK_R;
     public static final int KEY_INTERACT = KeyEvent.VK_E;
     public static final int KEY_MINE = KeyEvent.VK_F;
-    public static final int KEY_CONTINUE = KeyEvent.VK_ENTER;
     // Alterna entre las 2 armas que lleva el jugador (tambien cambia la ranura
     // activa mientras la tienda esta abierta)
     public static final int KEY_SWITCH_WEAPON = KeyEvent.VK_Q;
@@ -479,7 +474,7 @@ public final class Config {
     // Musica de fondo
     // ------------------------------------------------------------------
     // Placeholders .wav: 5 pistas para las rondas normales y 3 para los
-    // minibosses. Reemplaza los archivos (o las rutas) por tu musica.
+    // minibosses.
     public static final boolean MUSICA_ENABLED = true;
     public static final float MUSICA_VOLUMEN = 0.5f;   // 0.0 = silencio, 1.0 = maximo
     // Pista tranquila que suena durante el descanso entre rondas (tienda)
@@ -521,11 +516,6 @@ public final class Config {
     public static final String UI_FONDO_ARBOL = "/Assets/UI/fondo_arbol.png";
     public static final int UI_PANEL_BORDE = 16;    // margen para el 9-slice
     public static final int UI_BOTON_BORDE = 16;
-
-    // ------------------------------------------------------------------
-    // Arbol de habilidades (estilo del diagrama)
-    // ------------------------------------------------------------------
-    public static final int TREE_NODE_RADIUS = 26;
 
     // ------------------------------------------------------------------
     // Records (ranking de mejores puntajes y mejores tiempos)

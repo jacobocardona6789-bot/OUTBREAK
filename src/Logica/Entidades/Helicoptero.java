@@ -42,6 +42,7 @@ public class Helicoptero extends Entity {
         super(x, y, Config.HELI_SIZE, Config.HELI_SIZE);
     }
 
+    // --- Actualizacion y dibujo ---
     public void update() {
         long now = System.currentTimeMillis();
 
@@ -115,6 +116,7 @@ public class Helicoptero extends Entity {
         return Math.max(0.0, Math.min(1.0, v));
     }
 
+    // --- Controles de animacion ---
     // Coloca el helicoptero en una posicion y lanza la animacion de descenso
     public void iniciarDescenso(double nx, double ny) {
         this.x = nx;
@@ -135,6 +137,7 @@ public class Helicoptero extends Entity {
         this.fuera = false;
     }
 
+    // --- Consultas ---
     // True cuando ya ha terminado de bajar (se puede interactuar con el)
     public boolean isAterrizado() {
         return aterrizado;
@@ -185,6 +188,7 @@ public class Helicoptero extends Entity {
         return Math.hypot(dx, dy);
     }
 
+    // --- Recursos ---
     private static BufferedImage loadSprite(String path) {
         try (InputStream in = Helicoptero.class.getResourceAsStream(path)) {
             if (in != null) {

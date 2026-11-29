@@ -17,6 +17,10 @@ public final class Sprites {
     private Sprites() {
     }
 
+    // ------------------------------------------------------------------
+    // Carga y tinte
+    // ------------------------------------------------------------------
+
     // Carga una imagen del classpath. Devuelve null si no existe.
     public static BufferedImage cargar(String ruta) {
         try (InputStream in = Sprites.class.getResourceAsStream(ruta)) {
@@ -63,6 +67,10 @@ public final class Sprites {
         }
         return out;
     }
+
+    // ------------------------------------------------------------------
+    // Dibujo 9-slice
+    // ------------------------------------------------------------------
 
     /**
      * Dibuja una imagen "9-slice" en el rectangulo indicado. Los bordes

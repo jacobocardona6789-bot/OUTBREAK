@@ -21,6 +21,10 @@ public class Puntaje {
         timer.setCoalesce(true);
     }
 
+    // ------------------------------------------------------------------
+    // Ciclo de partida
+    // ------------------------------------------------------------------
+
     // Empieza una partida nueva: marcador y tiempo a cero, y arranca el reloj
     public void iniciar() {
         puntaje = 0;
@@ -32,6 +36,10 @@ public class Puntaje {
     public void detener() {
         timer.stop();
     }
+
+    // ------------------------------------------------------------------
+    // Marcador y tiempo
+    // ------------------------------------------------------------------
 
     // Suma al marcador (nunca resta)
     public void sumar(int cantidad) {

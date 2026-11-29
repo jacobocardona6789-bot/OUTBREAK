@@ -212,10 +212,6 @@ public class Enemy extends Entity {
         proximoLunge = now + Config.GRAB_COOLDOWN_MS;
     }
 
-    public boolean isAgarrando() {
-        return agarrando;
-    }
-
     // ------------------------------------------------------------------
     // Rey
     // ------------------------------------------------------------------
@@ -703,10 +699,6 @@ public class Enemy extends Entity {
 
     public int getPuntos() {
         return tipo.puntos;
-    }
-
-    public boolean isBoss() {
-        return tipo.boss;
     }
 
     public boolean frena() {

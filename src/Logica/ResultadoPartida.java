@@ -16,6 +16,10 @@ public class ResultadoPartida {
     private final boolean nuevoRecordPuntaje;
     private final boolean nuevoRecordTiempo;
 
+    // ------------------------------------------------------------------
+    // Datos de la partida
+    // ------------------------------------------------------------------
+
     public ResultadoPartida(String nombre, int puntaje, int segundos,
                             boolean nuevoRecordPuntaje, boolean nuevoRecordTiempo) {
         this.nombre = nombre == null ? "" : nombre;
@@ -24,6 +28,10 @@ public class ResultadoPartida {
         this.nuevoRecordPuntaje = nuevoRecordPuntaje;
         this.nuevoRecordTiempo = nuevoRecordTiempo;
     }
+
+    // ------------------------------------------------------------------
+    // Consultas
+    // ------------------------------------------------------------------
 
     public String getNombre() {
         return nombre;

@@ -481,14 +481,6 @@ public class Player extends Entity {
         return System.currentTimeMillis() >= dashReadyAt;
     }
 
-    public boolean isDashing() {
-        return dashing;
-    }
-
-    public int getRotationAngle() {
-        return rotationAngle;
-    }
-
     public boolean isDead() {
         return dead;
     }

@@ -31,6 +31,10 @@ public class HealthBar {
         }
     }
 
+    // ------------------------------------------------------------------
+    // Dibujo
+    // ------------------------------------------------------------------
+
     // Dibuja la barra en coordenadas de pantalla. ratio: vida actual (0..1)
     public void draw(Graphics2D g2, double ratio, int x, int y, double scale) {
         if (sprite == null) {
@@ -67,6 +71,10 @@ public class HealthBar {
         }
         return fill;
     }
+
+    // ------------------------------------------------------------------
+    // Mascara del interior
+    // ------------------------------------------------------------------
 
     // Marca como "interior" los pixeles transparentes que NO dan al borde, es
     // decir, los que quedan encerrados por el marco y los separadores.
@@ -139,6 +147,10 @@ public class HealthBar {
     private boolean isTransparent(int xx, int yy) {
         return ((sprite.getRGB(xx, yy) >>> 24) & 0xFF) == 0;
     }
+
+    // ------------------------------------------------------------------
+    // Recursos
+    // ------------------------------------------------------------------
 
     private static BufferedImage loadSprite() {
         try (InputStream in = HealthBar.class.getResourceAsStream(Config.HEALTHBAR_SPRITE)) {

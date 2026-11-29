@@ -22,6 +22,7 @@ import java.util.List;
  */
 public final class Arma {
 
+    // --- Datos ---
     /** Nombre visible en la tienda. */
     public final String nombre;
     /** Precio base en puntos (0 = arma inicial). */
@@ -65,6 +66,7 @@ public final class Arma {
         this.municionInfinita = municionInfinita;
     }
 
+    // --- Armas disponibles ---
     // La lista de armas del juego, en el orden que se muestra en la tienda
     private static List<Arma> crearArmas() {
         List<Arma> lista = new ArrayList<>();
@@ -77,6 +79,7 @@ public final class Arma {
         return lista;
     }
 
+    // --- Consultas ---
     // Devuelve el arma del indice indicado (o la Pistola si el indice no existe)
     public static Arma porIndice(int indice) {
         if (indice < 0 || indice >= ARMAS.size()) {
@@ -85,16 +88,12 @@ public final class Arma {
         return ARMAS.get(indice);
     }
 
-    // Todas las armas, en orden
-    public static List<Arma> todas() {
-        return ARMAS;
-    }
-
     // Cuantas armas hay definidas
     public static int cantidad() {
         return ARMAS.size();
     }
 
+    // --- Recursos ---
     private static BufferedImage cargar(String ruta) {
         try (InputStream in = Arma.class.getResourceAsStream(ruta)) {
             if (in != null) {

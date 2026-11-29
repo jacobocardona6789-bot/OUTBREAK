@@ -5,7 +5,6 @@ import Logica.Puntaje;
 import Logica.ResultadoPartida;
 
 import javax.swing.JPanel;
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -47,6 +46,10 @@ public class GameOverPanel extends JPanel {
 
     private int mouseX = -1;
     private int mouseY = -1;
+
+    // ------------------------------------------------------------------
+    // Inicializacion y eventos
+    // ------------------------------------------------------------------
 
     public GameOverPanel(int ancho, int alto, ResultadoPartida resultado, Runnable alMenu) {
         this.ancho = ancho;
@@ -95,6 +98,10 @@ public class GameOverPanel extends JPanel {
             }
         });
     }
+
+    // ------------------------------------------------------------------
+    // Layout
+    // ------------------------------------------------------------------
 
     private void calcularLayout() {
         int bw = 420;
@@ -145,15 +152,7 @@ public class GameOverPanel extends JPanel {
         int ph = 320;
         int px = (ancho - pw) / 2;
         int py = 260;
-        if (panelSprite != null) {
-            Sprites.dibujar9(g2, panelSprite, px, py, pw, ph, Config.UI_PANEL_BORDE);
-        } else {
-            g2.setColor(new Color(10, 12, 16, 235));
-            g2.fillRoundRect(px, py, pw, ph, 12, 12);
-        }
-        g2.setColor(new Color(120, 130, 150));
-        g2.setStroke(new BasicStroke(2f));
-        g2.drawRoundRect(px, py, pw, ph, 12, 12);
+        Ui.dibujarCaja(g2, new Rectangle(px, py, pw, ph), panelSprite);
 
         // Puntaje
         int fila = py + 52;
@@ -188,23 +187,11 @@ public class GameOverPanel extends JPanel {
     }
 
     private void dibujarBoton(Graphics2D g2, Rectangle r, String texto) {
-        boolean hover = r.contains(mouseX, mouseY);
-        BufferedImage sprite = hover ? botonHoverSprite : botonSprite;
-        Sprites.dibujar9(g2, sprite, r.x, r.y, r.width, r.height, Config.UI_BOTON_BORDE);
-        if (sprite == null) {
-            g2.setColor(hover ? new Color(70, 78, 96) : new Color(44, 48, 58));
-            g2.fillRoundRect(r.x, r.y, r.width, r.height, 12, 12);
-        }
-        g2.setColor(Color.WHITE);
-        g2.setFont(Fuente.get(Font.BOLD, 22));
-        centrar(g2, texto, r.x + r.width / 2, r.y + r.height / 2 + 8);
+        Ui.dibujarBoton(g2, r, texto, botonSprite, botonHoverSprite,
+                r.contains(mouseX, mouseY), 22);
     }
 
     private void centrar(Graphics2D g2, String texto, int cx, int y) {
-        if (texto == null) {
-            return;
-        }
-        int w = g2.getFontMetrics().stringWidth(texto);
-        g2.drawString(texto, cx - w / 2, y);
+        Ui.centrar(g2, texto, cx, y);
     }
 }
