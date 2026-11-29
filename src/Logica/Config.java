@@ -199,21 +199,21 @@ public final class Config {
     // ------------------------------------------------------------------
     // Enemigos (puntos y variantes)
     // ------------------------------------------------------------------
-    public static final int ENEMY_POINTS = 10;
+    public static final int ENEMY_POINTS = 6;
     public static final int ENEMY_HEAVY_CONTACT_DAMAGE = 14;
     public static final int ENEMY_HEAVY_POINTS = 15;
 
     // Zombie rapido
     public static final String ZOMBIE_FAST_SPRITE = "/Assets/zombie_runner.png";
     public static final int ZOMBIE_FAST_HP = 15;
-    public static final double ZOMBIE_FAST_SPEED = 1.7;
+    public static final double ZOMBIE_FAST_SPEED = 2.7;
     public static final int ZOMBIE_FAST_CONTACT_DAMAGE = 6;
     public static final int ZOMBIE_FAST_POINTS = 15;
 
     // Zombie tanque (frena al jugador al tocarlo)
     public static final String ZOMBIE_TANK_SPRITE = "/Assets/zombie_tank.png";
     public static final int ZOMBIE_TANK_HP = 80;
-    public static final double ZOMBIE_TANK_SPEED = 0.35;
+    public static final double ZOMBIE_TANK_SPEED = 1;
     public static final int ZOMBIE_TANK_CONTACT_DAMAGE = 18;
     public static final int ZOMBIE_TANK_POINTS = 25;
     public static final int ZOMBIE_TANK_SIZE = 79;
@@ -221,26 +221,26 @@ public final class Config {
 
     // Minibosses (3, distintos). Sus numeros base estan reforzados +50% de vida
     // y +25% de dano (ver los valores ya multiplicados mas abajo).
-    public static final int MINIBOSS_SIZE = 101;
+    public static final int MINIBOSS_SIZE = 200;
     public static final int MINIBOSS_POINTS = 100;
     public static final String MINIBOSS_1_SPRITE = "/Assets/miniboss_1.png";
-    public static final int MINIBOSS_1_HP = 525;              // 350 x 1.5
-    public static final double MINIBOSS_1_SPEED = 0.55;
+    public static final int MINIBOSS_1_HP = 2025;              // 350 x 1.5
+    public static final double MINIBOSS_1_SPEED = 0.9;
     public static final int MINIBOSS_1_CONTACT_DAMAGE = 28;   // 22 x 1.25
     public static final String MINIBOSS_2_SPRITE = "/Assets/miniboss_2.png";
-    public static final int MINIBOSS_2_HP = 390;              // 260 x 1.5
-    public static final double MINIBOSS_2_SPEED = 0.45;
+    public static final int MINIBOSS_2_HP = 1390;              // 260 x 1.5
+    public static final double MINIBOSS_2_SPEED = 1.1;
     public static final int MINIBOSS_2_CONTACT_DAMAGE = 23;   // 18 x 1.25
     public static final String MINIBOSS_3_SPRITE = "/Assets/miniboss_3.png";
-    public static final int MINIBOSS_3_HP = 750;              // 500 x 1.5
-    public static final double MINIBOSS_3_SPEED = 0.4;
+    public static final int MINIBOSS_3_HP = 3050;              // 500 x 1.5
+    public static final double MINIBOSS_3_SPEED = 1;
     public static final int MINIBOSS_3_CONTACT_DAMAGE = 38;   // 30 x 1.25
 
     // ------------------------------------------------------------------
     // Ataques de los minibosses
     // ------------------------------------------------------------------
     // Bruto: telegrafia, embestida en linea recta y salto con onda expansiva
-    public static final double BRUTO_ATTACK_RANGE = 620;      // distancia a la que decide atacar
+    public static final double BRUTO_ATTACK_RANGE = 820;      // distancia a la que decide atacar
     public static final long BRUTO_ATTACK_COOLDOWN_MS = 4200; // espera entre ataques
     public static final long BRUTO_TELEGRAPH_MS = 600;        // aviso antes de embestir
     public static final double BRUTO_CHARGE_SPEED = 9.0;      // velocidad de la embestida
