@@ -7,6 +7,9 @@ import Logica.Arma;
 import Logica.Config;
 import Logica.Oleadas;
 import Logica.Progreso;
+import Logica.Puntaje;
+import Logica.Records;
+import Logica.ResultadoPartida;
 import Logica.Entidades.Bullet;
 import Logica.Entidades.Charca;
 import Logica.Entidades.Enemy;
@@ -75,6 +78,17 @@ public class GamePanel extends JPanel {
     private final Progreso progreso;
     private final Runnable alMorir;
 
+    // Nombre del jugador (se pide en el menu) y records donde se guardan sus
+    // marcas. records puede ser null (en las pruebas): entonces no se guarda nada.
+    private final String nombre;
+    private final Records records;
+
+    // Marcador de la partida: puntaje (solo para records) y tiempo de juego
+    private final Puntaje puntaje = new Puntaje();
+    private boolean recordRegistrado = false;
+    private boolean nuevoRecordPuntaje = false;
+    private boolean nuevoRecordTiempo = false;
+
     private final Player player;
     private final Perro perro;
     private final Helicoptero heli = new Helicoptero(Config.HELI_OFFSET_X, Config.HELI_OFFSET_Y);
@@ -124,15 +138,25 @@ public class GamePanel extends JPanel {
     private Thread renderThread;
 
     public GamePanel(int screenW, int screenH, int scale, Progreso progreso, Runnable alMorir) {
+        this(screenW, screenH, scale, progreso, alMorir, Config.MENU_NOMBRE_DEFECTO, null);
+    }
+
+    public GamePanel(int screenW, int screenH, int scale, Progreso progreso, Runnable alMorir,
+                     String nombre, Records records) {
         this.screenW = screenW;
         this.screenH = screenH;
         this.scale = scale;
         this.progreso = progreso;
         this.alMorir = alMorir;
+        this.nombre = (nombre == null || nombre.isBlank()) ? Config.MENU_NOMBRE_DEFECTO : nombre.trim();
+        this.records = records;
 
         // Al empezar una partida nueva se pierde el armamento (se vuelve a la Pistola).
         // Los puntos y las habilidades del arbol se conservan entre partidas.
         progreso.reiniciarArmas();
+
+        // Arranca el marcador de esta partida (puntaje a cero y cronometro)
+        puntaje.iniciar();
 
         setPreferredSize(new Dimension(screenW * scale, screenH * scale));
         setFocusable(true);
@@ -284,6 +308,7 @@ public class GamePanel extends JPanel {
     public void stopGameThread() {
         running = false;
         Musica.detener();
+        puntaje.detener();
         synchronized (stateLock) {
             stateLock.notifyAll();
         }
@@ -458,6 +483,7 @@ public class GamePanel extends JPanel {
 
             if (player.isDead()) {
                 gameOver = true;
+                registrarRecord();
             }
         } finally {
             // La deteccion de pulsacion es por borde: se limpia cada frame
@@ -519,16 +545,44 @@ public class GamePanel extends JPanel {
         // Ronda superada: no queda nada por salir y no hay enemigos vivos.
         // Se premia la ronda y empieza el descanso (con tienda) antes de la siguiente.
         if (porAparecer == 0 && !minibossPendiente && enemies.isEmpty()) {
-            progreso.sumarPuntos((int) Math.round(Config.ROUND_BONUS_POINTS * progreso.multiplicadorBonoRonda()));
+            ganarPuntos((int) Math.round(Config.ROUND_BONUS_POINTS * progreso.multiplicadorBonoRonda()));
             ronda++;
             empezarDescanso();
         }
     }
 
-    // Suma puntos aplicando los multiplicadores de las habilidades
+    // Suma puntos aplicando los multiplicadores de las habilidades. El puntaje
+    // del record crece con lo mismo que se gana (aunque los puntos luego se
+    // gasten en la tienda o en el arbol).
     private void sumarPuntos(int base) {
         double mult = progreso.multiplicadorPuntos() * progreso.multiplicadorPuntosTardio(ronda);
-        progreso.sumarPuntos((int) Math.round(base * mult));
+        ganarPuntos((int) Math.round(base * mult));
+    }
+
+    // Suma a la vez a los puntos (moneda) y al puntaje del record
+    private void ganarPuntos(int cantidad) {
+        progreso.sumarPuntos(cantidad);
+        puntaje.sumar(cantidad);
+    }
+
+    // Al morir se detiene el cronometro y se guardan el puntaje y el tiempo de
+    // esta partida como posibles records (solo el mejor se conserva).
+    private void registrarRecord() {
+        if (recordRegistrado) {
+            return;
+        }
+        recordRegistrado = true;
+        puntaje.detener();
+        if (records != null) {
+            nuevoRecordPuntaje = records.registrarPuntaje(nombre, puntaje.getPuntaje());
+            nuevoRecordTiempo = records.registrarTiempo(nombre, puntaje.getSegundos());
+        }
+    }
+
+    // Copia del resultado de la partida (para la pantalla de fin de partida)
+    public ResultadoPartida resultado() {
+        return new ResultadoPartida(nombre, puntaje.getPuntaje(), puntaje.getSegundos(),
+                nuevoRecordPuntaje, nuevoRecordTiempo);
     }
 
     // ------------------------------------------------------------------
@@ -1087,6 +1141,26 @@ public class GamePanel extends JPanel {
         String rondaTxt = "Ronda " + ronda;
         g2.setColor(Color.WHITE);
         g2.drawString(rondaTxt, (screenW - g2.getFontMetrics().stringWidth(rondaTxt)) / 2, 38);
+
+        // Puntaje de la partida (solo sirve para batir records)
+        String puntajeTxt = "Puntaje: " + puntaje.getPuntaje();
+        g2.setColor(new Color(255, 205, 110));
+        g2.setFont(Fuente.get(Font.BOLD, 20));
+        g2.drawString(puntajeTxt, screenW - g2.getFontMetrics().stringWidth(puntajeTxt) - 22, 64);
+
+        // Tiempo de juego (cronometro)
+        String tiempoTxt = "Tiempo: " + puntaje.getTiempoFormateado();
+        g2.setColor(new Color(180, 220, 255));
+        g2.setFont(Fuente.get(Font.PLAIN, 18));
+        g2.drawString(tiempoTxt, screenW - g2.getFontMetrics().stringWidth(tiempoTxt) - 22, 86);
+
+        // Record a batir (si ya hay uno)
+        if (records != null && records.getMejorPuntaje() > 0) {
+            String rec = "Record: " + records.getMejorPuntaje() + " (" + records.getNombrePuntaje() + ")";
+            g2.setColor(new Color(190, 190, 200));
+            g2.setFont(Fuente.get(Font.PLAIN, 15));
+            g2.drawString(rec, screenW - g2.getFontMetrics().stringWidth(rec) - 22, 108);
+        }
 
         g2.setFont(Fuente.get(Font.PLAIN, 15));
         if (enDescanso) {

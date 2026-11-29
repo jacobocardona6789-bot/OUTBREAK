@@ -28,3 +28,5 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+### OUTBREAK (datos generados al jugar)###
+records.txt

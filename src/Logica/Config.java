@@ -526,4 +526,78 @@ public final class Config {
     // Arbol de habilidades (estilo del diagrama)
     // ------------------------------------------------------------------
     public static final int TREE_NODE_RADIUS = 26;
+
+    // ------------------------------------------------------------------
+    // Records (ranking de mejores puntajes y mejores tiempos)
+    // ------------------------------------------------------------------
+    // Archivo de texto donde se guardan los records. La ruta es relativa al
+    // directorio desde el que se ejecuta el juego. En el archivo se conservan
+    // TODAS las partidas jugadas; en pantalla solo se muestra el ranking.
+    public static final String RECORDS_PATH = "records.txt";
+    // Cuantas mejores posiciones se muestran (el ranking visible)
+    public static final int RECORDS_TOP = 3;
+
+    // Textos de la pantalla de records (cambialos a tu gusto)
+    public static final String MENU_RECORDS_TITULO = "RECORDS";
+    public static final String MENU_RECORDS_PUNTAJE = "MEJOR PUNTAJE";
+    public static final String MENU_RECORDS_TIEMPO = "MEJOR TIEMPO";
+    public static final String MENU_RECORDS_VACIO = "Todavia no hay records. \u00a1Se el primero!";
+    public static final String MENU_RECORDS_SIN_DATOS = "Sin registros";
+    public static final String MENU_RECORDS_ANONIMO = "Anonimo";
+
+    // ------------------------------------------------------------------
+    // Menu principal y presentacion
+    // ------------------------------------------------------------------
+    // Secuencia de presentacion: "Hecho en Java" -> "creado por..." -> logo UAM.
+    // Cada pantalla avanza sola tras MENU_INTRO_MS; tambien se salta con clic o
+    // con cualquier tecla.
+    public static final long MENU_INTRO_MS = 2600;
+
+    // Imagenes del menu
+    public static final String MENU_LOGO_JAVA = "/Assets/java_logo.png";
+    public static final String MENU_LOGO_UAM = "/Assets/uam_logo.png";
+
+    // Textos del menu y de la presentacion (cambialos a tu gusto)
+    public static final String MENU_TITULO = "O.U.T.B.R.E.A.K";
+    public static final String MENU_TEXTO_JAVA = "Hecho en Java";
+    public static final String MENU_TEXTO_CREDITOS = "creado por: Jacobo Cardona y Yostin Daniel";
+    public static final String MENU_TEXTO_UAM = "Tecnicas de Programacion";
+    public static final String MENU_PISTA_CONTINUAR = "Haz clic o pulsa una tecla para continuar";
+
+    public static final String MENU_BOTON_NUEVA = "Iniciar nueva partida";
+    public static final String MENU_BOTON_INSTRUCCIONES = "Instrucciones";
+    public static final String MENU_BOTON_RECORDS = "Records";
+    public static final String MENU_BOTON_VOLVER = "Volver al menu";
+
+    // Botones del arbol de habilidades
+    public static final String ARBOL_BOTON_VOLVER = "Volver a jugar (Ronda 1)";
+    public static final String ARBOL_BOTON_MENU = "Terminar run y volver al menu";
+
+    // Pantalla de fin de partida (Game Over)
+    public static final String GAMEOVER_TITULO = "GAME OVER";
+    public static final String GAMEOVER_BOTON_MENU = "Volver al menu";
+    public static final String GAMEOVER_NUEVO_RECORD = "\u00a1Nuevo record!";
+
+    public static final String MENU_ETIQUETA_NOMBRE = "Nombre del jugador";
+    public static final String MENU_NOMBRE_DEFECTO = "Jugador";
+    public static final int MENU_NOMBRE_MAX = 14;
+
+    // Instrucciones (una linea por renglon; cambialas a tu gusto)
+    public static final String[] MENU_INSTRUCCIONES = {
+            "OBJETIVO: sobrevive a las oleadas de zombies y sube tu Puntaje.",
+            "",
+            "Moverse:          W / ARRIBA y S / ABAJO",
+            "Girar:            A / IZQUIERDA y D / DERECHA",
+            "Disparar:         ESPACIO",
+            "Recargar:         R",
+            "Cambiar de arma:  Q (llevas 2 ranuras)",
+            "Dash:             SHIFT (si lo desbloqueas)",
+            "Poner mina:       F (si llevas minas)",
+            "Abrir la tienda:  E junto al helicoptero, en el descanso",
+            "",
+            "En el arbol: haz clic en un nodo para comprarlo con tus puntos.",
+            "'Volver a jugar' reinicia en la ronda 1 conservando puntos y habilidades.",
+            "",
+            "El Puntaje y el tiempo de juego solo sirven para batir records."
+    };
 }

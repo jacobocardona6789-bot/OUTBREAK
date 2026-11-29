@@ -54,9 +54,11 @@ public class ArbolHabilidadesPanel extends JPanel {
     private final int alto;
     private final Progreso progreso;
     private final Runnable alCerrar;
+    private final Runnable alMenu;
 
     private final Map<Integer, BufferedImage> iconos = new HashMap<>();
     private final Rectangle botonVolver = new Rectangle();
+    private final Rectangle botonMenu = new Rectangle();
 
     // Sprites de la interfaz
     private final BufferedImage fondo = Sprites.cargar(Config.UI_FONDO_ARBOL);
@@ -83,10 +85,16 @@ public class ArbolHabilidadesPanel extends JPanel {
     private int hoverId = -1;
 
     public ArbolHabilidadesPanel(int ancho, int alto, Progreso progreso, Runnable alCerrar) {
+        this(ancho, alto, progreso, alCerrar, alCerrar);
+    }
+
+    public ArbolHabilidadesPanel(int ancho, int alto, Progreso progreso,
+                                 Runnable alCerrar, Runnable alMenu) {
         this.ancho = ancho;
         this.alto = alto;
         this.progreso = progreso;
         this.alCerrar = alCerrar;
+        this.alMenu = alMenu;
 
         setPreferredSize(new Dimension(ancho, alto));
         setFocusable(true);
@@ -102,6 +110,10 @@ public class ArbolHabilidadesPanel extends JPanel {
                 requestFocusInWindow();
                 if (botonVolver.contains(e.getPoint())) {
                     alCerrar.run();
+                    return;
+                }
+                if (botonMenu.contains(e.getPoint())) {
+                    alMenu.run();
                     return;
                 }
                 if (hoverId >= 0 && progreso.puedeComprar(hoverId)) {
@@ -207,9 +219,13 @@ public class ArbolHabilidadesPanel extends JPanel {
 
         radio = (int) Math.max(20, Math.min(34, escala * 0.26));
 
-        int bw = 340;
+        int bw = 390;
         int bh = 56;
-        botonVolver.setBounds((ancho - bw) / 2, alto - 86, bw, bh);
+        int separacion = 24;
+        int x0 = (ancho - (bw * 2 + separacion)) / 2;
+        int yBotones = alto - 86;
+        botonVolver.setBounds(x0, yBotones, bw, bh);
+        botonMenu.setBounds(x0 + bw + separacion, yBotones, bw, bh);
     }
 
     private int sx(Habilidades.Nodo n) {
@@ -271,9 +287,9 @@ public class ArbolHabilidadesPanel extends JPanel {
             drawNodo(g2, n);
         }
 
-        // Cabecera y boton
+        // Cabecera y botones
         drawCabecera(g2);
-        drawBotonVolver(g2);
+        drawBotones(g2);
 
         // Tooltip encima de todo
         if (hoverId >= 0) {
@@ -342,16 +358,20 @@ public class ArbolHabilidadesPanel extends JPanel {
         drawCentrado(g2, "Puntos: " + progreso.getPuntos(), ancho / 2, 78);
     }
 
-    private void drawBotonVolver(Graphics2D g2) {
-        boolean hover = botonVolver.contains(mouseX, mouseY);
+    private void drawBotones(Graphics2D g2) {
+        dibujarBoton(g2, botonVolver, Config.ARBOL_BOTON_VOLVER);
+        dibujarBoton(g2, botonMenu, Config.ARBOL_BOTON_MENU);
+    }
+
+    private void dibujarBoton(Graphics2D g2, Rectangle r, String texto) {
+        boolean hover = r.contains(mouseX, mouseY);
         BufferedImage sprite = hover ? botonHoverSprite : botonSprite;
-        Sprites.dibujar9(g2, sprite, botonVolver.x, botonVolver.y,
-                botonVolver.width, botonVolver.height, Config.UI_BOTON_BORDE);
+        Sprites.dibujar9(g2, sprite, r.x, r.y, r.width, r.height, Config.UI_BOTON_BORDE);
 
         g2.setColor(Color.WHITE);
-        g2.setFont(Fuente.get(Font.BOLD, 20));
-        int ty = botonVolver.y + botonVolver.height / 2 + 7;
-        drawCentrado(g2, "Volver a jugar (Ronda 1)", botonVolver.x + botonVolver.width / 2, ty);
+        g2.setFont(Fuente.get(Font.BOLD, 18));
+        int ty = r.y + r.height / 2 + 7;
+        drawCentrado(g2, texto, r.x + r.width / 2, ty);
     }
 
     private void drawTooltip(Graphics2D g2, Habilidades.Nodo n) {
