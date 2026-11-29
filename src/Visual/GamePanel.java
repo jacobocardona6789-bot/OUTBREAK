@@ -8,6 +8,7 @@ import Logica.Config;
 import Logica.Oleadas;
 import Logica.Progreso;
 import Logica.Entidades.Bullet;
+import Logica.Entidades.Charca;
 import Logica.Entidades.Enemy;
 import Logica.Entidades.Helicoptero;
 import Logica.Entidades.Mina;
@@ -54,6 +55,10 @@ public class GamePanel extends JPanel {
 
     private static final double NANOS_PER_SECOND = 1_000_000_000.0;
     private static final double UPDATE_INTERVAL = NANOS_PER_SECOND / Config.UPDATES_PER_SECOND;
+    // Maximo de actualizaciones que se acumulan de golpe. Evita que el juego se
+    // acelere tras un paron (por ejemplo, mientras se dibuja la tienda): al
+    // cerrarla no se disparan muchos updates seguidos.
+    private static final double MAX_DELTA = 3.0;
 
     // Protege el estado del juego compartido entre el hilo de logica y el de dibujo
     private final Object stateLock = new Object();
@@ -76,6 +81,7 @@ public class GamePanel extends JPanel {
     private final List<Enemy> enemies = new ArrayList<>();
     private final List<Mina> minas = new ArrayList<>();
     private final List<Torreta> torretas = new ArrayList<>();
+    private final List<Charca> charcas = new ArrayList<>();
 
     private final HealthBar healthBar = new HealthBar();
 
@@ -84,6 +90,7 @@ public class GamePanel extends JPanel {
 
     private final Random random = new Random();
     private long nextZombieSoundTime = System.currentTimeMillis() + Config.ZOMBIE_RANDOM_SOUND_MIN_MS;
+    private long nextHeliSoundTime = 0;
 
     // --- Estado de las oleadas ---
     private int ronda;
@@ -98,6 +105,13 @@ public class GamePanel extends JPanel {
 
     // --- Tienda ---
     private boolean tiendaAbierta = false;
+
+    // --- Agarre (zombie agarrador) ---
+    private Enemy agarrador;        // enemigo que tiene agarrado al jugador (o null)
+    private long grabInicio;
+    private int grabAlternancias;
+    private int grabUltimaTecla;    // ultima tecla A/D contada (para exigir alternancia)
+    private long grabInmunidadHasta = 0;   // tras zafarse, durante este rato no lo agarran
 
     private volatile boolean running;
     private volatile boolean gameOver;
@@ -175,6 +189,9 @@ public class GamePanel extends JPanel {
                 player.getMiddlex() + Config.HELI_OFFSET_X - Config.HELI_SIZE / 2.0,
                 -player.getMiddley() + Config.HELI_OFFSET_Y - Config.HELI_SIZE / 2.0);
 
+        // Sonido del helicoptero al llegar (aterrizando junto al jugador)
+        SoundPlayer.play(Config.SOUND_HELI_LLEGADA);
+
         // Musica tranquila durante el descanso (distinta de la de las rondas)
         Musica.reproducir(Config.MUSICA_DESCANSO);
     }
@@ -187,19 +204,43 @@ public class GamePanel extends JPanel {
         torretas.add(new Torreta(gx - Config.TURRET_SIZE / 2.0, gy - Config.TURRET_SIZE / 2.0));
     }
 
-    // Elige aleatoriamente el tipo de zombie segun la ronda
+    // Elige el tipo de zombie segun los pesos y la ronda minima definidos en
+    // Config (ZOMBIE_SPAWN_PESO / ZOMBIE_SPAWN_RONDA_MIN). Los pesos son
+    // relativos, asi que no tienen que sumar 1.
     private TipoZombie elegirTipo() {
-        double t = random.nextDouble();
-        if (ronda >= 5 && t < 0.12) {
-            return TipoZombie.tanque();
+        double total = 0;
+        for (int i = 0; i < TipoZombie.SPAWN_TIPOS; i++) {
+            if (ronda >= Config.ZOMBIE_SPAWN_RONDA_MIN[i]) {
+                total += Config.ZOMBIE_SPAWN_PESO[i];
+            }
         }
-        if (ronda >= 3 && t < 0.42) {
-            return TipoZombie.pesado();
+        if (total <= 0) {
+            return TipoZombie.normal();
         }
-        if (ronda >= 2 && t < 0.68) {
-            return TipoZombie.rapido();
+        double t = random.nextDouble() * total;
+        double acumulado = 0;
+        for (int i = 0; i < TipoZombie.SPAWN_TIPOS; i++) {
+            if (ronda < Config.ZOMBIE_SPAWN_RONDA_MIN[i]) {
+                continue;
+            }
+            acumulado += Config.ZOMBIE_SPAWN_PESO[i];
+            if (t < acumulado) {
+                return TipoZombie.spawn(i);
+            }
         }
         return TipoZombie.normal();
+    }
+
+    // Tipo de zombie que invoca el Rey (normal, rapido o pesado al azar)
+    private TipoZombie elegirTipoInvocado() {
+        double t = random.nextDouble();
+        if (t < 0.5) {
+            return TipoZombie.normal();
+        }
+        if (t < 0.8) {
+            return TipoZombie.rapido();
+        }
+        return TipoZombie.pesado();
     }
 
     private void spawnEnemy() {
@@ -258,6 +299,11 @@ public class GamePanel extends JPanel {
             delta += (currentTime - lastTime) / UPDATE_INTERVAL;
             lastTime = currentTime;
 
+            // Tope de seguridad: nunca acumular muchas actualizaciones de golpe
+            if (delta > MAX_DELTA) {
+                delta = MAX_DELTA;
+            }
+
             if (delta >= 1) {
                 synchronized (stateLock) {
                     update();
@@ -271,6 +317,9 @@ public class GamePanel extends JPanel {
                         }
                     }
                 }
+
+                // El tiempo acumulado ya se ha acotado arriba (MAX_DELTA), de modo
+                // que al cerrar la tienda no se disparan muchos updates de golpe.
                 delta--;
             }
 
@@ -324,6 +373,8 @@ public class GamePanel extends JPanel {
                 return;
             }
 
+            // Resuelve el agarre (inmoviliza al jugador) antes de moverlo
+            actualizarAgarre();
             player.update(input);
 
             // Colocar mina (nodo "Minas", tecla F)
@@ -334,12 +385,18 @@ public class GamePanel extends JPanel {
 
             heli.update();
 
+            // Rotor del helicoptero mientras esta aterrizado en el descanso
+            actualizarSonidoHelicoptero();
+
             for (Enemy e : enemies) {
                 e.update();
                 for (Proyectil p : e.getProyectiles()) {
                     p.update();
                 }
             }
+
+            // El Rey pide refuerzos (spawnea zombies nuevos en el mundo)
+            aplicarInvocaciones();
 
             if (perro != null) {
                 perro.update(player, enemies);
@@ -353,11 +410,27 @@ public class GamePanel extends JPanel {
                 b.update();
             }
 
+            aplicarColisionesMundo();
+
             handleCombat();
 
-            // Descanso entre rondas: cuenta atras y, al terminar, empieza la ronda
+            // Charcas de escupitajo: se actualizan y se retiran al agotarse
+            for (Charca c : charcas) {
+                c.update();
+            }
+            charcas.removeIf(c -> !c.isActive());
+
+            // Descanso entre rondas: cuando esta a punto de acabar, el helicoptero
+            // despega (la animacion de aparecer, al reves) y la ronda empieza
+            // cuando ya se ha ido del todo.
             if (enDescanso) {
-                if (System.currentTimeMillis() >= descansoFin) {
+                long restante = descansoFin - System.currentTimeMillis();
+                if (!heli.isSaliendo() && !heli.isFuera()
+                        && restante <= Config.HELI_DESCENT_DURATION_MS) {
+                    heli.iniciarDespegue();
+                    SoundPlayer.play(Config.SOUND_HELI_SALIDA);
+                }
+                if (heli.isFuera()) {
                     empezarRonda();
                 }
             } else {
@@ -367,10 +440,10 @@ public class GamePanel extends JPanel {
             // Abrir la tienda solo durante el descanso, cerca del helicoptero y
             // una vez que ya ha aterrizado
             if (enDescanso && heli.isAterrizado()) {
-                double d = Math.hypot(player.getMiddlex() - heli.getCenterX(),
-                        -player.getMiddley() - heli.getCenterY());
+                double d = heli.distanciaA(player.getMiddlex(), -player.getMiddley());
                 if (d <= Config.HELI_INTERACT_RADIUS && input.wasPressed(Config.KEY_INTERACT)) {
                     tiendaAbierta = true;
+                    SoundPlayer.play(Config.SOUND_TIENDA_ABRIR);
                 }
             }
 
@@ -391,7 +464,8 @@ public class GamePanel extends JPanel {
         }
     }
 
-    // Reproduce de vez en cuando un sonido aleatorio de zombie (si hay enemigos)
+    // Reproduce de vez en cuando el gruñido de un zombie al azar (cada tipo
+    // tiene su propio sonido ambiente)
     private void updateZombieSounds() {
         if (enemies.isEmpty()) {
             return;
@@ -402,12 +476,27 @@ public class GamePanel extends JPanel {
             return;
         }
 
-        SoundPlayer.play(Config.SOUND_ZOMBIE_RANDOM);
+        Enemy e = enemies.get(random.nextInt(enemies.size()));
+        SoundPlayer.play(e.getTipo().sonidoAmbiente);
 
         long min = Config.ZOMBIE_RANDOM_SOUND_MIN_MS;
         long max = Config.ZOMBIE_RANDOM_SOUND_MAX_MS;
         long delay = min + (long) (random.nextDouble() * Math.max(0, max - min));
         nextZombieSoundTime = now + delay;
+    }
+
+    // Reproduce el rotor del helicoptero de vez en cuando mientras esta
+    // aterrizado (durante el descanso)
+    private void actualizarSonidoHelicoptero() {
+        if (!enDescanso || !heli.isAterrizado()) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now < nextHeliSoundTime) {
+            return;
+        }
+        SoundPlayer.play(Config.SOUND_HELI_AMBIENTE);
+        nextHeliSoundTime = now + Config.HELI_SOUND_INTERVAL_MS;
     }
 
     // Avanza el sistema de oleadas: aparecen zombies y se detecta el fin de ronda
@@ -441,6 +530,98 @@ public class GamePanel extends JPanel {
         progreso.sumarPuntos((int) Math.round(base * mult));
     }
 
+    // ------------------------------------------------------------------
+    // Agarre del zombie agarrador
+    // ------------------------------------------------------------------
+
+    // Inmoviliza al jugador mientras un zombie lo agarra y exige alternar A/D
+    // para zafarse antes de que se agote el tiempo.
+    private void actualizarAgarre() {
+        if (agarrador != null && !agarrador.isAlive()) {
+            liberar(false);   // el zombie murio: libre sin dano
+        }
+
+        if (agarrador == null) {
+            player.setAgarrado(false);
+            return;
+        }
+
+        player.setAgarrado(true);
+
+        // El zombie se mantiene encima del jugador mientras lo agarra
+        agarrador.setPosicion(player.getMiddlex() - agarrador.getW() / 2.0,
+                -player.getMiddley() - agarrador.getH() / 2.0);
+
+        // Alternar A y D: solo cuenta al cambiar de tecla
+        boolean pulsoA = input.wasPressed(Config.KEY_ROTATE_LEFT);
+        boolean pulsoD = input.wasPressed(Config.KEY_ROTATE_RIGHT);
+        if (pulsoA && grabUltimaTecla != Config.KEY_ROTATE_LEFT) {
+            grabUltimaTecla = Config.KEY_ROTATE_LEFT;
+            grabAlternancias++;
+        } else if (pulsoD && grabUltimaTecla != Config.KEY_ROTATE_RIGHT) {
+            grabUltimaTecla = Config.KEY_ROTATE_RIGHT;
+            grabAlternancias++;
+        }
+
+        if (grabAlternancias >= Config.GRAB_PRESSES) {
+            liberar(false);   // se zafo a tiempo
+            return;
+        }
+        if (System.currentTimeMillis() - grabInicio >= Config.GRAB_TIME_MS) {
+            liberar(true);    // no se zafo: recibe dano
+        }
+    }
+
+    private void iniciarAgarre(Enemy e) {
+        agarrador = e;
+        grabInicio = System.currentTimeMillis();
+        grabAlternancias = 0;
+        grabUltimaTecla = 0;
+        e.iniciarAgarre();
+        player.setAgarrado(true);
+        SoundPlayer.play(Config.SOUND_ZOMBIE_GRAB);
+    }
+
+    // fallo = true si el jugador no logro zafarse a tiempo (recibe dano)
+    private void liberar(boolean fallo) {
+        if (agarrador != null) {
+            agarrador.terminarAgarre();
+        }
+        agarrador = null;
+        player.setAgarrado(false);
+        // Tras soltarse, el jugador es inmune a otro agarre un rato
+        grabInmunidadHasta = System.currentTimeMillis() + Config.PLAYER_GRAB_IMMUNITY_MS;
+        if (fallo) {
+            player.damage(Config.GRAB_FAIL_DAMAGE);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Invocaciones del Rey
+    // ------------------------------------------------------------------
+
+    // Anade los refuerzos que hayan pedido los enemigos (el Rey), hasta el maximo
+    private void aplicarInvocaciones() {
+        List<Enemy> reyes = new ArrayList<>();
+        for (Enemy e : enemies) {
+            if (e.consumirInvocacion()) {
+                reyes.add(e);
+            }
+        }
+        for (Enemy e : reyes) {
+            if (enemies.size() >= Config.REY_MAX_ZOMBIES + 1) {   // +1 por el propio Rey
+                break;
+            }
+            TipoZombie tipo = elegirTipoInvocado();
+            double tam = tipo.tamano;
+            double ox = (random.nextDouble() - 0.5) * 140;
+            double oy = (random.nextDouble() - 0.5) * 140;
+            enemies.add(new Enemy(e.getX() + e.getW() / 2.0 - tam / 2.0 + ox,
+                    e.getY() + e.getH() / 2.0 - tam / 2.0 + oy, player, tipo));
+            SoundPlayer.play(Config.SOUND_REY_INVOCA);
+        }
+    }
+
     // Resuelve colisiones: balas, proyectiles enemigos y contacto con el jugador
     private void handleCombat() {
         double pxLeft = player.getMiddlex() - player.getW() / 2.0;
@@ -465,30 +646,49 @@ public class GamePanel extends JPanel {
             }
         }
 
-        // Proyectiles enemigos contra el jugador
+        // Proyectiles enemigos contra el jugador; el escupitajo deja charca al caer
         for (Enemy e : enemies) {
             for (Proyectil p : e.getProyectiles()) {
-                if (!p.isActive()) {
-                    continue;
-                }
-                if (overlaps(p.getX(), p.getY(), p.getW(), p.getH(), pxLeft, pyTop, player.getW(), player.getH())) {
+                if (p.isActive()
+                        && overlaps(p.getX(), p.getY(), p.getW(), p.getH(), pxLeft, pyTop, player.getW(), player.getH())) {
                     player.damage(p.getDamage());
                     p.setActive(false);
+                }
+                if (p.debeSoltarCharca()) {
+                    charcas.add(new Charca(p.getX() + p.getW() / 2.0 - Config.CHARCA_SIZE / 2.0,
+                            p.getY() + p.getH() / 2.0 - Config.CHARCA_SIZE / 2.0));
+                    p.marcarCharcaPuesta();
                 }
             }
         }
 
-        // Contacto de los enemigos con el jugador
+        // Charcas de escupitajo: dano por tiempo mientras el jugador las pisa
+        for (Charca c : charcas) {
+            if (overlaps(c.getX(), c.getY(), c.getW(), c.getH(), pxLeft, pyTop, player.getW(), player.getH())) {
+                player.damage(Config.CHARCA_DAMAGE);
+            }
+        }
+
+        // Contacto de los enemigos con el jugador (el agarrador lo agarra)
         for (Enemy e : enemies) {
             if (!e.isAlive()) {
                 continue;
             }
-            if (overlaps(pxLeft, pyTop, player.getW(), player.getH(), e.getX(), e.getY(), e.getW(), e.getH())) {
-                player.damage(e.getDanoContacto());
-                if (e.frena()) {
-                    // Factor 0.5 por defecto; la habilidad "Pies ligeros" lo reduce
-                    player.ralentizar(1.0 - 0.5 * progreso.reduccionFrenado(), Config.ZOMBIE_TANK_SLOW_MS);
-                }
+            if (!overlaps(pxLeft, pyTop, player.getW(), player.getH(), e.getX(), e.getY(), e.getW(), e.getH())) {
+                continue;
+            }
+            if (e == agarrador) {
+                continue;   // ya lo tiene agarrado; el agarre se resuelve aparte
+            }
+            if (e.puedeAgarrar() && agarrador == null
+                    && System.currentTimeMillis() >= grabInmunidadHasta) {
+                iniciarAgarre(e);
+                continue;
+            }
+            player.damage(e.getDanoContacto());
+            if (e.frena()) {
+                // Factor 0.5 por defecto; la habilidad "Pies ligeros" lo reduce
+                player.ralentizar(1.0 - 0.5 * progreso.reduccionFrenado(), Config.ZOMBIE_TANK_SLOW_MS);
             }
         }
 
@@ -511,12 +711,115 @@ public class GamePanel extends JPanel {
     }
 
     // ------------------------------------------------------------------
+    // Colisiones con el mundo (bordes del mapa y helicoptero)
+    // ------------------------------------------------------------------
+
+    // Mantiene al jugador y a los zombies dentro del mapa y evita que
+    // atraviesen el helicoptero mientras esta aterrizado.
+    private void aplicarColisionesMundo() {
+        limitarAlMapa();
+
+        if (enDescanso && heli.isAterrizado()) {
+            double hx = heli.getHitboxX();
+            double hy = heli.getHitboxY();
+            double hw = heli.getHitboxSize();
+            double hh = heli.getHitboxSize();
+
+            // Jugador (centro en coordenadas del mundo)
+            double pcx = player.getMiddlex();
+            double pcy = -player.getMiddley();
+            double[] empujeJugador = separar(pcx - player.getW() / 2.0, pcy - player.getH() / 2.0,
+                    player.getW(), player.getH(), hx, hy, hw, hh);
+            if (empujeJugador != null) {
+                player.desplazar(empujeJugador[0], empujeJugador[1]);
+            }
+
+            // Zombies
+            for (Enemy e : enemies) {
+                double[] empujeEnemigo = separar(e.getX(), e.getY(), e.getW(), e.getH(), hx, hy, hw, hh);
+                if (empujeEnemigo != null) {
+                    e.setPosicion(e.getX() + empujeEnemigo[0], e.getY() + empujeEnemigo[1]);
+                }
+            }
+        }
+    }
+
+    // Recorta al jugador y a los zombies al rectangulo del mapa (el fondo se
+    // dibuja centrado en el origen). Solo se corrige el eje que se sale, para no
+    // perder la posicion subpixel al deslizarse por un borde.
+    private void limitarAlMapa() {
+        if (background == null) {
+            return;
+        }
+        double halfW = background.getWidth() * Config.BACKGROUND_SCALE / 2.0;
+        double halfH = background.getHeight() * Config.BACKGROUND_SCALE / 2.0;
+        double minX = -halfW + Config.MAP_MARGIN;
+        double maxX = halfW - Config.MAP_MARGIN;
+        double minY = -halfH + Config.MAP_MARGIN;
+        double maxY = halfH - Config.MAP_MARGIN;
+
+        // Jugador (centro en coordenadas del mundo)
+        double jugadorX = player.getMiddlex();
+        double jugadorY = -player.getMiddley();
+        double nuevoX = clamp(jugadorX, minX + player.getW() / 2.0, maxX - player.getW() / 2.0);
+        double nuevoY = clamp(jugadorY, minY + player.getH() / 2.0, maxY - player.getH() / 2.0);
+        if (nuevoX != jugadorX || nuevoY != jugadorY) {
+            player.desplazar(nuevoX - jugadorX, nuevoY - jugadorY);
+        }
+
+        // Zombies (x, y = esquina superior-izquierda en coordenadas del mundo)
+        for (Enemy e : enemies) {
+            double ex = clamp(e.getX(), minX, maxX - e.getW());
+            double ey = clamp(e.getY(), minY, maxY - e.getH());
+            if (ex != e.getX() || ey != e.getY()) {
+                e.setPosicion(ex, ey);
+            }
+        }
+    }
+
+    // Si "a" y "b" se solapan, devuelve el desplazamiento minimo para sacar a "a"
+    // fuera de "b" (el eje que menos haya que mover). Si no se solapan, null.
+    private static double[] separar(double ax, double ay, double aw, double ah,
+                                    double bx, double by, double bw, double bh) {
+        if (!overlaps(ax, ay, aw, ah, bx, by, bw, bh)) {
+            return null;
+        }
+        double aLaDerecha = (bx + bw) - ax;      // empujar "a" hacia la derecha
+        double aLaIzquierda = (ax + aw) - bx;    // empujar "a" hacia la izquierda
+        double haciaAbajo = (by + bh) - ay;      // empujar "a" hacia abajo
+        double haciaArriba = (ay + ah) - by;     // empujar "a" hacia arriba
+
+        double dx = aLaDerecha < aLaIzquierda ? aLaDerecha : -aLaIzquierda;
+        double dy = haciaAbajo < haciaArriba ? haciaAbajo : -haciaArriba;
+
+        // Se anade 1 px para que quede claramente fuera (el jugador se dibuja
+        // con la posicion redondeada y si no podria quedar medio pixel dentro).
+        if (Math.abs(dx) <= Math.abs(dy)) {
+            return new double[]{dx + Math.signum(dx), 0};
+        }
+        return new double[]{0, dy + Math.signum(dy)};
+    }
+
+    private static double clamp(double v, double min, double max) {
+        return Math.max(min, Math.min(max, v));
+    }
+
+    // ------------------------------------------------------------------
     // Tienda
     // ------------------------------------------------------------------
 
     private void actualizarTienda() {
         if (input.wasPressed(Config.KEY_INTERACT, KeyEvent.VK_ESCAPE)) {
             tiendaAbierta = false;
+            SoundPlayer.play(Config.SOUND_TIENDA_CERRAR);
+            return;
+        }
+
+        // Cambiar de ranura activa (con Q): el arma que compres/equipes ira a esa
+        // ranura y tambien es el arma a la que se le compra municion.
+        if (input.wasPressed(Config.KEY_SWITCH_WEAPON)) {
+            progreso.alternarRanura();
+            player.alCambiarArma();
             return;
         }
 
@@ -550,7 +853,10 @@ public class GamePanel extends JPanel {
 
     // Compra el arma si no la tienes y la equipa; si ya la tienes, solo la equipa
     private void comprarOEquiparArma(int indice) {
-        if (progreso.tieneArma(indice) || progreso.comprarArma(indice)) {
+        if (progreso.tieneArma(indice)) {
+            equiparArma(indice);
+        } else if (progreso.comprarArma(indice)) {
+            SoundPlayer.play(Config.SOUND_TIENDA_COMPRAR);
             equiparArma(indice);
         }
     }
@@ -567,19 +873,21 @@ public class GamePanel extends JPanel {
     }
 
     private void comprar(int opcion) {
+        boolean ok = false;
         switch (opcion) {
             case 0 -> {
                 int p = precio(Config.SHOP_PRICE_HEAL);
                 if (progreso.getPuntos() >= p && player.getHp() < player.getMaxHp()) {
                     progreso.restarPuntos(p);
                     player.curar((int) Math.round(Config.SHOP_HEAL_AMOUNT * progreso.multiplicadorBotiquin()));
+                    ok = true;
                 }
             }
             case 1 -> {
                 int p = precio(Config.SHOP_PRICE_AMMO);
-                if (progreso.getPuntos() >= p) {
+                if (progreso.getPuntos() >= p && progreso.darPaqueteMunicion()) {
                     progreso.restarPuntos(p);
-                    player.rellenarMunicion();
+                    ok = true;
                 }
             }
             case 2 -> {
@@ -587,6 +895,7 @@ public class GamePanel extends JPanel {
                 if (progreso.getPuntos() >= p) {
                     progreso.restarPuntos(p);
                     player.subirMaxHp(Config.SHOP_MAXHP_AMOUNT);
+                    ok = true;
                 }
             }
             case 3 -> {
@@ -594,10 +903,14 @@ public class GamePanel extends JPanel {
                 if (progreso.getPuntos() >= p) {
                     progreso.restarPuntos(p);
                     player.addMinas(Config.SHOP_MINES_AMOUNT);
+                    ok = true;
                 }
             }
             default -> {
             }
+        }
+        if (ok) {
+            SoundPlayer.play(Config.SOUND_TIENDA_COMPRAR);
         }
     }
 
@@ -610,7 +923,7 @@ public class GamePanel extends JPanel {
         Graphics2D g2 = drawingFrame.createGraphics();
 
         // Limpia el fondo
-        g2.setColor(Color.BLACK);
+        g2.setColor(new Color(111, 151, 150, 255));
         g2.fillRect(0, 0, screenW, screenH);
 
         // Guarda la transformacion base para volver a ella al dibujar el HUD
@@ -631,6 +944,10 @@ public class GamePanel extends JPanel {
         }
         for (Torreta t : torretas) {
             t.draw(g2);
+        }
+        // Charcas de escupitajo (peligro en el suelo)
+        for (Charca c : charcas) {
+            c.draw(g2);
         }
         // El helicoptero solo esta presente durante el descanso entre rondas
         if (enDescanso) {
@@ -662,12 +979,17 @@ public class GamePanel extends JPanel {
         drawVision(g2);
         drawHud(g2);
 
-        double distTienda = Math.hypot(player.getMiddlex() - heli.getCenterX(),
-                -player.getMiddley() - heli.getCenterY());
+        double distTienda = heli.distanciaA(player.getMiddlex(), -player.getMiddley());
         if (tiendaAbierta) {
             drawTienda(g2);
         } else if (enDescanso && heli.isAterrizado() && distTienda <= Config.HELI_INTERACT_RADIUS) {
             drawTextoCentrado(g2, "Pulsa E para abrir la tienda", screenH - 60, new Color(255, 140, 140));
+        }
+
+        // Aviso del agarre en curso: hay que alternar A/D para zafarse
+        if (agarrador != null) {
+            String txt = "\u00a1AGARRADO! Alterna A / D  (" + grabAlternancias + "/" + Config.GRAB_PRESSES + ")";
+            drawTextoCentrado(g2, txt, screenH / 2 + 130, new Color(255, 90, 90));
         }
 
         // Pinta el frame
@@ -697,10 +1019,11 @@ public class GamePanel extends JPanel {
 
         g2.setFont(Fuente.get(Font.BOLD, 16));
 
-        // Municion
+        // Municion (cargador + reserva; la Pistola no gasta reserva)
+        String reserva = player.municionInfinita() ? "\u221e" : String.valueOf(player.getReserva());
         String ammo = player.isRecargando()
                 ? "Municion: recargando..."
-                : "Municion: " + player.getMunicion() + "/" + player.magSize();
+                : "Municion: " + player.getMunicion() + "/" + player.magSize() + "   Reserva: " + reserva;
         g2.setColor(Color.WHITE);
         g2.drawString(ammo, 20, 92);
 
@@ -713,9 +1036,9 @@ public class GamePanel extends JPanel {
             g2.fillRect(20, 98, (int) (bw * player.getProgresoRecarga()), 6);
         }
 
-        // Arma equipada
+        // Armas equipadas (2 ranuras; Q alterna entre ellas)
         g2.setColor(new Color(210, 220, 235));
-        g2.drawString("Arma: " + progreso.armaActual().nombre, 20, 122);
+        g2.drawString("Armas: [1] " + nombreRanura(0) + "   [2] " + nombreRanura(1) + "   (Q)", 20, 122);
 
         // Minas
         g2.setColor(Color.WHITE);
@@ -755,6 +1078,17 @@ public class GamePanel extends JPanel {
         }
     }
 
+    // Nombre del arma de una ranura para el HUD ("-" si esta vacia), marcando la
+    // que esta activa entre parentesis angulares
+    private String nombreRanura(int ranura) {
+        int indice = progreso.armaEnRanura(ranura);
+        if (indice < 0) {
+            return "-";
+        }
+        String nombre = Arma.porIndice(indice).nombre;
+        return progreso.getRanuraActiva() == ranura ? ">" + nombre + "<" : nombre;
+    }
+
     private void drawTienda(Graphics2D g2) {
         g2.setColor(new Color(0, 0, 0, 190));
         g2.fillRect(0, 0, screenW, screenH);
@@ -789,8 +1123,15 @@ public class GamePanel extends JPanel {
         filaTienda(g2, colIzq, colDer, fy,
                 "[1] Curar " + Config.SHOP_HEAL_AMOUNT + " de vida  (" + player.getHp() + "/" + player.getMaxHp() + ")",
                 precio(Config.SHOP_PRICE_HEAL) + " pts");
-        filaTienda(g2, colIzq, colDer, fy + salto,
-                "[2] Rellenar municion", precio(Config.SHOP_PRICE_AMMO) + " pts");
+        String textoMunicion;
+        if (player.municionInfinita()) {
+            textoMunicion = "[2] Municion  (Q: elige un arma con reserva)";
+        } else {
+            Arma activa = progreso.armaActual();
+            textoMunicion = "[2] +" + activa.paqueteMunicion + " balas de " + activa.nombre
+                    + "  (" + player.getReserva() + "/" + activa.reservaMax + ")";
+        }
+        filaTienda(g2, colIzq, colDer, fy + salto, textoMunicion, precio(Config.SHOP_PRICE_AMMO) + " pts");
         filaTienda(g2, colIzq, colDer, fy + salto * 2,
                 "[3] +" + Config.SHOP_MAXHP_AMOUNT + " de vida maxima", precio(Config.SHOP_PRICE_MAXHP) + " pts");
         filaTienda(g2, colIzq, colDer, fy + salto * 3,
@@ -800,7 +1141,7 @@ public class GamePanel extends JPanel {
         int seccionArmas = fy + salto * 3 + 30;
         g2.setFont(Fuente.get(Font.BOLD, 16));
         g2.setColor(new Color(188, 90, 90));
-        g2.drawString("ARMAS  (cambian tu sprite)", colIzq, seccionArmas);
+        g2.drawString("ARMAS  (2 ranuras: Q cambia la activa)", colIzq, seccionArmas);
 
         int filaArma = seccionArmas + 28;
         int saltoArma = 36;
@@ -811,7 +1152,7 @@ public class GamePanel extends JPanel {
         // Pie
         g2.setFont(Fuente.get(Font.BOLD, 15));
         g2.setColor(new Color(200, 200, 200));
-        drawTextoCentradoEn(g2, "E / ESC para salir", x + w / 2, y + h - 24);
+        drawTextoCentradoEn(g2, "Q cambia de ranura   \u00b7   E / ESC para salir", x + w / 2, y + h - 24);
     }
 
     // Dibuja una fila de suministro (texto a la izquierda, precio a la derecha)
@@ -842,11 +1183,15 @@ public class GamePanel extends JPanel {
         g2.setColor(Color.WHITE);
         g2.drawString(arma.nombre, x + 122, y);
 
+        int ranura = progreso.ranuraDeArma(indice);
         String estado;
         Color color;
-        if (progreso.getArmaActual() == indice) {
-            estado = "EQUIPADA";
+        if (ranura >= 0 && ranura == progreso.getRanuraActiva()) {
+            estado = "Ranura " + (ranura + 1) + " (activa)";
             color = new Color(255, 0, 0);
+        } else if (ranura >= 0) {
+            estado = "Ranura " + (ranura + 1);
+            color = new Color(150, 210, 150);
         } else if (progreso.tieneArma(indice)) {
             estado = "Equipar";
             color = new Color(255, 255, 255);

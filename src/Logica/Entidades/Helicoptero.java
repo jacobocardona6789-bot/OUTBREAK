@@ -18,7 +18,8 @@ import java.io.InputStream;
  *
  * <p>Aparece aterrizando: empieza grande y transparente (como si bajara desde la
  * camara, ya que el juego es cenital) y termina en su tamano y opacidad
- * normales.</p>
+ * normales. Al acabar el descanso hace lo contrario: la misma animacion al reves
+ * (despega) hasta desaparecer del mundo.</p>
  */
 public class Helicoptero extends Entity {
 
@@ -30,10 +31,12 @@ public class Helicoptero extends Entity {
     private int frame = 0;
     private long frameStart = System.currentTimeMillis();
 
-    // --- Animacion de descenso ---
-    private long descensoInicio = 0;
-    private boolean descendiendo = false;
-    private boolean aterrizado = true;
+    // --- Animacion de presencia (aparecer / irse) ---
+    private long animInicio = 0;
+    private boolean descendiendo = false;   // bajando (aparece)
+    private boolean despegando = false;     // subiendo (se va)
+    private boolean aterrizado = true;      // ya ha bajado del todo
+    private boolean fuera = false;          // ya se ha ido del mundo
 
     public Helicoptero(double x, double y) {
         super(x, y, Config.HELI_SIZE, Config.HELI_SIZE);
@@ -49,20 +52,30 @@ public class Helicoptero extends Entity {
         }
 
         // Fin del descenso
-        if (descendiendo && now - descensoInicio >= Config.HELI_DESCENT_DURATION_MS) {
+        if (descendiendo && now - animInicio >= Config.HELI_DESCENT_DURATION_MS) {
             descendiendo = false;
             aterrizado = true;
+        }
+
+        // Fin del despegue: el helicoptero ya no esta
+        if (despegando && now - animInicio >= Config.HELI_DESCENT_DURATION_MS) {
+            despegando = false;
+            fuera = true;
         }
     }
 
     @Override
     public void draw(Graphics2D g2) {
-        double t = progresoDescenso();   // 0 = recien aparece (arriba), 1 = aterrizado
+        if (fuera) {
+            return;
+        }
 
-        // Grande -> normal y transparente -> opaco
+        double t = presencia();   // 0 = recien aparece / yendose, 1 = aterrizado
+
+        // Grande -> normal y transparente -> opaco (y al reves al despegar)
         double escala = Config.HELI_DESCENT_SCALE + (1.0 - Config.HELI_DESCENT_SCALE) * t;
         float alpha = (float) t;
-        // Pequeno desplazamiento hacia abajo para reforzar la sensacion de bajada
+        // Pequeno desplazamiento para reforzar la sensacion de subida/bajada
         double dy = (1.0 - t) * -Config.HELI_SIZE * 0.6;
 
         int ancho = (int) Math.round(w * escala);
@@ -86,33 +99,55 @@ public class Helicoptero extends Entity {
         g2.setComposite(original);
     }
 
-    // Progreso del descenso: 0 justo al aparecer, 1 cuando ya ha bajado del todo
-    private double progresoDescenso() {
-        if (aterrizado || !descendiendo) {
-            return 1.0;
+    // Presencia: 0 justo al aparecer (o al irse del todo) y 1 cuando esta
+    // aterrizado. Al despegar recorre el mismo camino al reves.
+    private double presencia() {
+        if (descendiendo) {
+            return clamp((System.currentTimeMillis() - animInicio) / (double) Config.HELI_DESCENT_DURATION_MS);
         }
-        double t = (System.currentTimeMillis() - descensoInicio) / (double) Config.HELI_DESCENT_DURATION_MS;
-        return Math.max(0.0, Math.min(1.0, t));
+        if (despegando) {
+            return clamp(1.0 - (System.currentTimeMillis() - animInicio) / (double) Config.HELI_DESCENT_DURATION_MS);
+        }
+        return aterrizado ? 1.0 : 0.0;
+    }
+
+    private static double clamp(double v) {
+        return Math.max(0.0, Math.min(1.0, v));
     }
 
     // Coloca el helicoptero en una posicion y lanza la animacion de descenso
     public void iniciarDescenso(double nx, double ny) {
         this.x = nx;
         this.y = ny;
-        this.descensoInicio = System.currentTimeMillis();
+        this.animInicio = System.currentTimeMillis();
         this.descendiendo = true;
+        this.despegando = false;
         this.aterrizado = false;
+        this.fuera = false;
     }
 
-    // Mueve el helicoptero a una nueva posicion (esquina superior-izquierda)
-    public void setPosicion(double nx, double ny) {
-        this.x = nx;
-        this.y = ny;
+    // Lanza la animacion de despegue (la de descenso pero al reves)
+    public void iniciarDespegue() {
+        this.animInicio = System.currentTimeMillis();
+        this.despegando = true;
+        this.descendiendo = false;
+        this.aterrizado = false;
+        this.fuera = false;
     }
 
     // True cuando ya ha terminado de bajar (se puede interactuar con el)
     public boolean isAterrizado() {
         return aterrizado;
+    }
+
+    // True mientras esta despegando (la animacion de ida)
+    public boolean isSaliendo() {
+        return despegando;
+    }
+
+    // True cuando ya se ha ido del todo (no se dibuja ni colisiona)
+    public boolean isFuera() {
+        return fuera;
     }
 
     public double getCenterX() {
@@ -121,6 +156,33 @@ public class Helicoptero extends Entity {
 
     public double getCenterY() {
         return y + h / 2.0;
+    }
+
+    // --- Caja de colision ---
+    // Es mas pequena que el sprite (que tiene mucho hueco vacio) y esta centrada.
+    // Al dejar mas sitio alrededor, el jugador puede acercarse lo suficiente para
+    // abrir la tienda. Ajusta Config.HELI_COLLISION_SIZE para cambiarla.
+    public int getHitboxSize() {
+        return Config.HELI_COLLISION_SIZE;
+    }
+
+    public double getHitboxX() {
+        return getCenterX() - getHitboxSize() / 2.0;
+    }
+
+    public double getHitboxY() {
+        return getCenterY() - getHitboxSize() / 2.0;
+    }
+
+    // Distancia desde un punto del mundo (el centro del jugador) a la caja de
+    // colision del helicoptero. Devuelve 0 si el punto esta dentro de la caja.
+    // Se usa para decidir si el jugador esta lo bastante cerca para comprar.
+    public double distanciaA(double px, double py) {
+        double dx = Math.max(Math.max(getHitboxX() - px, 0.0),
+                px - (getHitboxX() + getHitboxSize()));
+        double dy = Math.max(Math.max(getHitboxY() - py, 0.0),
+                py - (getHitboxY() + getHitboxSize()));
+        return Math.hypot(dx, dy);
     }
 
     private static BufferedImage loadSprite(String path) {

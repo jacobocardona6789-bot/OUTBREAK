@@ -77,6 +77,10 @@ public final class Config {
     // ------------------------------------------------------------------
     public static final int BACKGROUND_SCALE = 4;
     public static final String BACKGROUND_IMAGE = "/Assets/mapa.png";
+    // El mapa se dibuja centrado en el origen (0,0). El jugador y los zombies no
+    // pueden salirse de ese rectangulo. MAP_MARGIN acerca el limite hacia dentro
+    // (util si el dibujo del mapa tiene un borde decorativo). 0 = borde exacto.
+    public static final double MAP_MARGIN = 0;
 
     // ------------------------------------------------------------------
     // Efecto de dano (tinte rojo breve al recibir dano)
@@ -98,6 +102,67 @@ public final class Config {
     public static final long PLAYER_WALK_SOUND_INTERVAL_MS = 350;   // cada cuanto suena un paso al caminar
     public static final long ZOMBIE_RANDOM_SOUND_MIN_MS = 3000;    // sonido aleatorio de zombie: minimo
     public static final long ZOMBIE_RANDOM_SOUND_MAX_MS = 8000;    // sonido aleatorio de zombie: maximo
+
+    // --- Sonido de disparo de cada arma (mismo orden que Arma.crearArmas) ---
+    public static final String SOUND_SHOOT_PISTOLA = "/Assets/Audio/weapons/pistola.wav";
+    public static final String SOUND_SHOOT_ESCOPETA = "/Assets/Audio/weapons/escopeta.wav";
+    public static final String SOUND_SHOOT_RIFLE = "/Assets/Audio/weapons/rifle.wav";
+    public static final String SOUND_SHOOT_AMETRALLADORA = "/Assets/Audio/weapons/ametralladora.wav";
+    public static final String SOUND_SHOOT_FRANCOTIRADOR = "/Assets/Audio/weapons/francotirador.wav";
+
+    // --- Sonidos de zombies: uno por tipo (golpe, muerte y gruñido ambiente) ---
+    public static final String SOUND_ZOMBIE_NORMAL_HIT = "/Assets/Audio/zombies/normal_hit.wav";
+    public static final String SOUND_ZOMBIE_NORMAL_DEAD = "/Assets/Audio/zombies/normal_dead.wav";
+    public static final String SOUND_ZOMBIE_NORMAL_IDLE = "/Assets/Audio/zombies/normal_idle.wav";
+    public static final String SOUND_ZOMBIE_PESADO_HIT = "/Assets/Audio/zombies/pesado_hit.wav";
+    public static final String SOUND_ZOMBIE_PESADO_DEAD = "/Assets/Audio/zombies/pesado_dead.wav";
+    public static final String SOUND_ZOMBIE_PESADO_IDLE = "/Assets/Audio/zombies/pesado_idle.wav";
+    public static final String SOUND_ZOMBIE_RAPIDO_HIT = "/Assets/Audio/zombies/rapido_hit.wav";
+    public static final String SOUND_ZOMBIE_RAPIDO_DEAD = "/Assets/Audio/zombies/rapido_dead.wav";
+    public static final String SOUND_ZOMBIE_RAPIDO_IDLE = "/Assets/Audio/zombies/rapido_idle.wav";
+    public static final String SOUND_ZOMBIE_TANQUE_HIT = "/Assets/Audio/zombies/tanque_hit.wav";
+    public static final String SOUND_ZOMBIE_TANQUE_DEAD = "/Assets/Audio/zombies/tanque_dead.wav";
+    public static final String SOUND_ZOMBIE_TANQUE_IDLE = "/Assets/Audio/zombies/tanque_idle.wav";
+    public static final String SOUND_MINIBOSS_1_HIT = "/Assets/Audio/zombies/miniboss_1_hit.wav";
+    public static final String SOUND_MINIBOSS_1_DEAD = "/Assets/Audio/zombies/miniboss_1_dead.wav";
+    public static final String SOUND_MINIBOSS_1_IDLE = "/Assets/Audio/zombies/miniboss_1_idle.wav";
+    public static final String SOUND_MINIBOSS_2_HIT = "/Assets/Audio/zombies/miniboss_2_hit.wav";
+    public static final String SOUND_MINIBOSS_2_DEAD = "/Assets/Audio/zombies/miniboss_2_dead.wav";
+    public static final String SOUND_MINIBOSS_2_IDLE = "/Assets/Audio/zombies/miniboss_2_idle.wav";
+    public static final String SOUND_MINIBOSS_3_HIT = "/Assets/Audio/zombies/miniboss_3_hit.wav";
+    public static final String SOUND_MINIBOSS_3_DEAD = "/Assets/Audio/zombies/miniboss_3_dead.wav";
+    public static final String SOUND_MINIBOSS_3_IDLE = "/Assets/Audio/zombies/miniboss_3_idle.wav";
+
+    // --- Sonidos de los zombies nuevos (agarrador, tirador, fantasma) ---
+    public static final String SOUND_ZOMBIE_AGARRADOR_HIT = "/Assets/Audio/zombies/agarrador_hit.wav";
+    public static final String SOUND_ZOMBIE_AGARRADOR_DEAD = "/Assets/Audio/zombies/agarrador_dead.wav";
+    public static final String SOUND_ZOMBIE_AGARRADOR_IDLE = "/Assets/Audio/zombies/agarrador_idle.wav";
+    public static final String SOUND_ZOMBIE_TIRADOR_HIT = "/Assets/Audio/zombies/tirador_hit.wav";
+    public static final String SOUND_ZOMBIE_TIRADOR_DEAD = "/Assets/Audio/zombies/tirador_dead.wav";
+    public static final String SOUND_ZOMBIE_TIRADOR_IDLE = "/Assets/Audio/zombies/tirador_idle.wav";
+    public static final String SOUND_ZOMBIE_FANTASMA_HIT = "/Assets/Audio/zombies/fantasma_hit.wav";
+    public static final String SOUND_ZOMBIE_FANTASMA_DEAD = "/Assets/Audio/zombies/fantasma_dead.wav";
+    public static final String SOUND_ZOMBIE_FANTASMA_IDLE = "/Assets/Audio/zombies/fantasma_idle.wav";
+
+    // --- Sonidos de los ataques de los minibosses y del agarron ---
+    public static final String SOUND_BRUTO_EMBESTIDA = "/Assets/Audio/bruto_embestida.wav";
+    public static final String SOUND_BRUTO_ONDA = "/Assets/Audio/bruto_onda.wav";
+    public static final String SOUND_ESCUPIDOR_ESCUPE = "/Assets/Audio/escupidor_escupe.wav";
+    public static final String SOUND_REY_INVOCA = "/Assets/Audio/rey_invoca.wav";
+    public static final String SOUND_REY_PULSO = "/Assets/Audio/rey_pulso.wav";
+    public static final String SOUND_ZOMBIE_GRAB = "/Assets/Audio/zombie_grab.wav";
+
+    // --- Helicoptero (tienda): al aterrizar, rotor mientras esta en el suelo y
+    //     al irse ---
+    public static final String SOUND_HELI_LLEGADA = "/Assets/Audio/heli_llegada.wav";
+    public static final String SOUND_HELI_AMBIENTE = "/Assets/Audio/heli_ambiente.wav";
+    public static final String SOUND_HELI_SALIDA = "/Assets/Audio/heli_salida.wav";
+    public static final long HELI_SOUND_INTERVAL_MS = 1800;   // rotor mientras esta aterrizado
+
+    // --- Tienda ---
+    public static final String SOUND_TIENDA_ABRIR = "/Assets/Audio/tienda_abrir.wav";
+    public static final String SOUND_TIENDA_CERRAR = "/Assets/Audio/tienda_cerrar.wav";
+    public static final String SOUND_TIENDA_COMPRAR = "/Assets/Audio/tienda_comprar.wav";
 
     // ------------------------------------------------------------------
     // Barra de vida (HUD)
@@ -125,6 +190,9 @@ public final class Config {
     public static final int KEY_INTERACT = KeyEvent.VK_E;
     public static final int KEY_MINE = KeyEvent.VK_F;
     public static final int KEY_CONTINUE = KeyEvent.VK_ENTER;
+    // Alterna entre las 2 armas que lleva el jugador (tambien cambia la ranura
+    // activa mientras la tienda esta abierta)
+    public static final int KEY_SWITCH_WEAPON = KeyEvent.VK_Q;
 
     // ------------------------------------------------------------------
     // Enemigos (puntos y variantes)
@@ -166,6 +234,78 @@ public final class Config {
     public static final int MINIBOSS_3_CONTACT_DAMAGE = 30;
 
     // ------------------------------------------------------------------
+    // Ataques de los minibosses
+    // ------------------------------------------------------------------
+    // Bruto: telegrafia, embestida en linea recta y salto con onda expansiva
+    public static final double BRUTO_ATTACK_RANGE = 620;      // distancia a la que decide atacar
+    public static final long BRUTO_ATTACK_COOLDOWN_MS = 4200; // espera entre ataques
+    public static final long BRUTO_TELEGRAPH_MS = 600;        // aviso antes de embestir
+    public static final double BRUTO_CHARGE_SPEED = 9.0;      // velocidad de la embestida
+    public static final long BRUTO_CHARGE_MS = 520;           // duracion de la embestida
+    public static final int BRUTO_CHARGE_DAMAGE = 26;         // dano al tocar mientras embiste
+    public static final long BRUTO_JUMP_MS = 380;             // mitad del salto (subida o bajada)
+    public static final double BRUTO_JUMP_HEIGHT = 70;        // altura visual del salto
+    public static final double BRUTO_WAVE_RADIUS = 200;       // radio de la onda al aterrizar
+    public static final int BRUTO_WAVE_DAMAGE = 20;           // dano de la onda
+    public static final long BRUTO_WAVE_MS = 480;             // lo que dura el anillo visible
+
+    // Escupidor: el proyectil deja una charca en el suelo
+    public static final String ENEMY_SPIT_SPRITE = "/Assets/escupitajo.png";
+    public static final String CHARCA_SPRITE = "/Assets/charca.png";
+    public static final int CHARCA_SIZE = 70;
+    public static final long CHARCA_DURATION_MS = 4000;       // cuanto dura la charca
+    public static final int CHARCA_DAMAGE = 4;                // dano por impacto (con el cooldown del jugador)
+
+    // Rey: invoca refuerzos y ralentiza en area por pulsos
+    public static final long REY_SUMMON_INTERVAL_MS = 6000;   // cada cuanto invoca
+    public static final int REY_MAX_ZOMBIES = 4;              // maximo de zombies invocados vivos
+    public static final long REY_PULSE_INTERVAL_MS = 5000;    // cada cuanto lanza el pulso
+    public static final double REY_PULSE_RADIUS = 300;        // radio del pulso
+    public static final double REY_PULSE_FACTOR = 0.5;        // factor de ralentizacion (0.5 = mitad)
+    public static final long REY_PULSE_MS = 1500;             // cuanto dura la ralentizacion
+    public static final long REY_PULSE_WAVE_MS = 500;         // lo que dura el anillo visible
+
+    // Onda expansiva (sprite placeholder)
+    public static final String ONDA_SPRITE = "/Assets/onda.png";
+
+    // ------------------------------------------------------------------
+    // Nuevos zombies
+    // ------------------------------------------------------------------
+    // Zombie agarrador: se lanza y agarra al jugador (zafarse alternando A/D)
+    public static final String ZOMBIE_GRABBER_SPRITE = "/Assets/zombie_grabber.png";
+    public static final int ZOMBIE_GRABBER_HP = 40;
+    public static final double ZOMBIE_GRABBER_SPEED = 1.3;
+    public static final int ZOMBIE_GRABBER_CONTACT_DAMAGE = 8;
+    public static final int ZOMBIE_GRABBER_POINTS = 20;
+    public static final double GRAB_LUNGE_RANGE = 260;        // distancia desde la que se lanza
+    public static final double GRAB_LUNGE_MULT = 3.2;         // multiplicador de velocidad del lanzamiento
+    public static final long GRAB_LUNGE_MS = 420;             // duracion del lanzamiento
+    public static final long GRAB_COOLDOWN_MS = 4000;         // espera entre agarres
+    public static final long GRAB_TIME_MS = 3000;             // tiempo para zafarse
+    public static final int GRAB_PRESSES = 15;                // alternancias A/D necesarias
+    public static final int GRAB_FAIL_DAMAGE = 15;            // dano si no te zafas a tiempo
+    // Tiempo de inmunidad del jugador tras zafarse (o que lo suelten): durante
+    // este rato ningun agarrador puede volver a agarrarlo, de modo que se puede
+    // escapar antes de que otro lo atrape.
+    public static final long PLAYER_GRAB_IMMUNITY_MS = 4000;
+
+    // Zombie tirador: dispara como el escupidor pero sin dejar charca
+    public static final String ZOMBIE_SHOOTER_SPRITE = "/Assets/zombie_shooter.png";
+    public static final int ZOMBIE_SHOOTER_HP = 30;
+    public static final double ZOMBIE_SHOOTER_SPEED = 1.1;
+    public static final int ZOMBIE_SHOOTER_CONTACT_DAMAGE = 8;
+    public static final int ZOMBIE_SHOOTER_POINTS = 20;
+
+    // Zombie fantasma: se vuelve semi-transparente a intervalos (sigue recibiendo dano)
+    public static final String ZOMBIE_GHOST_SPRITE = "/Assets/zombie_ghost.png";
+    public static final int ZOMBIE_GHOST_HP = 35;
+    public static final double ZOMBIE_GHOST_SPEED = 1.5;
+    public static final int ZOMBIE_GHOST_CONTACT_DAMAGE = 9;
+    public static final int ZOMBIE_GHOST_POINTS = 20;
+    public static final long FANTASMA_INTERVAL_MS = 1600;     // cambia de estado cada X
+    public static final float FANTASMA_ALPHA = 0.35f;         // opacidad cuando es transparente
+
+    // ------------------------------------------------------------------
     // Oleadas
     // ------------------------------------------------------------------
     public static final long ROUND_SPAWN_INTERVAL_MS = 700;
@@ -173,6 +313,15 @@ public final class Config {
     public static final int MINIBOSS_EVERY = 5;
     public static final double SPAWN_RADIUS_MIN = 520;
     public static final double SPAWN_RADIUS_MAX = 780;
+
+    // --- Spawn rate de cada zombie ---
+    // Cuanto mas peso, mas probable es que salga (es relativo: NO tienen que
+    // sumar 1). Un tipo solo puede aparecer a partir de su ronda minima.
+    // El indice de ambas tablas es el mismo:
+    //   0 normal, 1 rapido, 2 pesado, 3 agarrador, 4 tirador, 5 tanque, 6 fantasma
+    // (ver TipoZombie.spawn(i)). Ajusta los pesos/rondas a tu gusto.
+    public static final double[] ZOMBIE_SPAWN_PESO = {0.30, 0.22, 0.16, 0.10, 0.08, 0.08, 0.06};
+    public static final int[] ZOMBIE_SPAWN_RONDA_MIN = {1, 2, 3, 3, 4, 5, 6};
 
     // ------------------------------------------------------------------
     // Municion y recarga
@@ -240,10 +389,16 @@ public final class Config {
     public static final String HELI_FRAME_0 = "/Assets/heli_0.png";
     public static final String HELI_FRAME_1 = "/Assets/heli_1.png";
     public static final int HELI_SIZE = 296;
+    // Caja de colision del helicoptero: mas pequena que el sprite (que tiene
+    // mucho espacio vacio). Que sea pequena es lo que deja acercarse para abrir
+    // la tienda. Ajustala a tu gusto.
+    public static final int HELI_COLLISION_SIZE = 170;
     public static final double HELI_OFFSET_X = 170;
     public static final double HELI_OFFSET_Y = 60;
     public static final long HELI_FRAME_MS = 180;
-    public static final double HELI_INTERACT_RADIUS = 150;   // distancia para abrir la tienda
+    // Distancia (desde el centro del jugador a la caja de colision del
+    // helicoptero) para poder abrir la tienda.
+    public static final double HELI_INTERACT_RADIUS = 150;
     // Animacion de descenso: aparece grande y transparente (como si bajara desde
     // la camara) y termina en su tamano/opacidad normales.
     public static final long HELI_DESCENT_DURATION_MS = 1200;

@@ -36,7 +36,6 @@ public class Player extends Entity {
     private int maxHp;
     private int hp;
 
-    private int municion;
     private boolean recargando = false;
     private long inicioRecarga = 0;
 
@@ -46,6 +45,9 @@ public class Player extends Entity {
 
     private long slowUntil = 0;
     private double slowFactor = 1.0;
+
+    // True mientras un zombie lo tiene agarrado (no puede moverse ni disparar)
+    private boolean agarrado = false;
 
     private int minas = 0;
 
@@ -71,7 +73,6 @@ public class Player extends Entity {
 
         this.maxHp = Config.PLAYER_HP + progreso.vidaExtra();
         this.hp = maxHp;
-        this.municion = magSize();
         this.minas = progreso.minasIniciales();
         updateCenter();
     }
@@ -83,26 +84,46 @@ public class Player extends Entity {
     public void update(KeyHandler in) {
         long now = System.currentTimeMillis();
 
-        // --- Recarga ---
+        // Inmovilizado mientras un zombie lo tiene agarrado: no se mueve, no gira
+        // ni dispara. GamePanel resuelve el zafado (alternar A/D).
+        if (agarrado) {
+            dashing = false;
+            vx = 0;
+            vy = 0;
+            updateCenter();
+            return;
+        }
+
+        // --- Cambio de arma (2 ranuras) ---
+        if (in.wasPressed(Config.KEY_SWITCH_WEAPON)) {
+            progreso.alternarRanura();
+            recargando = false;   // cambiar de arma cancela la recarga en curso
+        }
+
+        // --- Recarga (gasta balas de la reserva del arma activa) ---
         if (recargando) {
             if (now - inicioRecarga >= duracionRecarga()) {
                 recargando = false;
-                municion = magSize();
+                progreso.recargar();
             }
-        } else if (in.wasPressed(Config.KEY_RELOAD) && municion < magSize()) {
+        } else if (in.wasPressed(Config.KEY_RELOAD)
+                && progreso.getCargador() < progreso.magSize()
+                && progreso.puedeRecargar()) {
             iniciarRecarga(now);
         }
 
         // --- Disparo ---
         boolean fire = in.isDown(Config.KEY_FIRE);
-        if (fire && !recargando && municion > 0 && now - lastShotTime >= cooldownDisparo()) {
+        if (fire && !recargando && progreso.getCargador() > 0
+                && now - lastShotTime >= cooldownDisparo()) {
             disparar();
             lastShotTime = now;
-            municion--;
-            if (municion == 0 && Config.AUTO_RELOAD) {
+            progreso.consumirBala();
+            if (progreso.getCargador() == 0 && Config.AUTO_RELOAD && progreso.puedeRecargar()) {
                 iniciarRecarga(now);
             }
-        } else if (fire && !recargando && municion == 0 && Config.AUTO_RELOAD) {
+        } else if (fire && !recargando && progreso.getCargador() == 0
+                && Config.AUTO_RELOAD && progreso.puedeRecargar()) {
             iniciarRecarga(now);
         }
 
@@ -219,6 +240,15 @@ public class Player extends Entity {
         slowUntil = System.currentTimeMillis() + duracionMs;
     }
 
+    // Marca al jugador como agarrado por un zombie (lo inmoviliza)
+    public void setAgarrado(boolean agarrado) {
+        this.agarrado = agarrado;
+    }
+
+    public boolean isAgarrado() {
+        return agarrado;
+    }
+
     // ------------------------------------------------------------------
     // Recarga y municion
     // ------------------------------------------------------------------
@@ -238,8 +268,7 @@ public class Player extends Entity {
     }
 
     public int magSize() {
-        return (int) Math.round(Config.PLAYER_MAG_SIZE * progreso.armaActual().multCargador
-                * progreso.multiplicadorCargador());
+        return progreso.magSize();
     }
 
     // ------------------------------------------------------------------
@@ -255,16 +284,10 @@ public class Player extends Entity {
         hp += cantidad;
     }
 
-    public void rellenarMunicion() {
-        municion = magSize();
-        recargando = false;
-    }
-
-    // Se llama al equipar otra arma: cancela la recarga y ajusta la municion
-    // al tamano del nuevo cargador.
+    // Se llama al cambiar de arma: cancela la recarga en curso (cada arma
+    // conserva su propio cargador y reserva en Progreso).
     public void alCambiarArma() {
         recargando = false;
-        municion = Math.min(municion, magSize());
     }
 
     public void addMinas(int cantidad) {
@@ -362,7 +385,7 @@ public class Player extends Entity {
 
             bullets.add(new Bullet(spawnX, spawnY, bulletvx, bulletvy, dano, perforaciones));
         }
-        SoundPlayer.play(Config.SOUND_PLAYER_SHOOT);
+        SoundPlayer.play(arma.sonidoDisparo);
     }
 
     // ------------------------------------------------------------------
@@ -381,6 +404,22 @@ public class Player extends Entity {
         return middley;
     }
 
+    // Coloca el centro del jugador en coordenadas del mundo (+y hacia abajo).
+    // Se usa, por ejemplo, para mantenerlo dentro de los limites del mapa.
+    public void setCentro(double cx, double cy) {
+        x = Math.round(cx) - w / 2;
+        y = -Math.round(cy) - w / 2;
+        updateCenter();
+    }
+
+    // Desplaza al jugador en coordenadas del mundo (+y hacia abajo). Se usa para
+    // resolver colisiones conservando la posicion subpixel (no se redondea).
+    public void desplazar(double dx, double dy) {
+        x += dx;
+        y -= dy;
+        updateCenter();
+    }
+
     public int getHp() {
         return hp;
     }
@@ -390,7 +429,16 @@ public class Player extends Entity {
     }
 
     public int getMunicion() {
-        return municion;
+        return progreso.getCargador();
+    }
+
+    // Balas de reserva del arma activa (la Pistola no gasta reserva)
+    public int getReserva() {
+        return progreso.getReserva();
+    }
+
+    public boolean municionInfinita() {
+        return progreso.municionInfinita();
     }
 
     public boolean isRecargando() {

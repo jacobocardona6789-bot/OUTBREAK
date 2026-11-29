@@ -102,4 +102,10 @@ public abstract class Entity {
     public int getH() {
         return h;
     }
+
+    // Coloca la entidad en otra posicion (esquina superior-izquierda)
+    public void setPosicion(double nx, double ny) {
+        this.x = nx;
+        this.y = ny;
+    }
 }

@@ -15,9 +15,10 @@ import java.util.List;
  * los valores base de {@link Config} (dano, cadencia, cargador...). Anadir un
  * arma nueva es tan simple como agregar una linea en {@link #crearArmas()}.</p>
  *
- * <p>La Pistola (indice 0) es el arma inicial: no cuesta nada y usa el sprite
- * original del jugador. Las demas se compran en la tienda del helicoptero y
- * cambian el sprite del jugador al equiparlas.</p>
+ * <p>La Pistola (indice 0) es el arma inicial: no cuesta nada, usa el sprite
+ * original del jugador y su municion es infinita. Las demas se compran en la
+ * tienda del helicoptero, cambian el sprite del jugador al equiparlas y gastan
+ * una reserva de balas limitada (se repone comprando municion en la tienda).</p>
  */
 public final class Arma {
 
@@ -27,6 +28,8 @@ public final class Arma {
     public final int precio;
     /** Sprite que se dibuja para el jugador con esta arma. */
     public final BufferedImage imagen;
+    /** Sonido que suena al disparar (ruta de recurso .wav). */
+    public final String sonidoDisparo;
 
     // Multiplicadores respecto a los valores de Config
     public final double multDano;        // dano por bala
@@ -35,29 +38,42 @@ public final class Arma {
     public final int perforacionExtra;   // zombies que la bala puede atravesar
     public final int balasExtra;         // balas adicionales por disparo (abanico)
 
+    // --- Municion limitada ---
+    /** Balas de reserva que da cada compra en la tienda (y reserva inicial). */
+    public final int paqueteMunicion;
+    /** Tope maximo de la reserva de balas. */
+    public final int reservaMax;
+    /** True si no gasta reserva (la Pistola): recarga siempre sin consumir balas. */
+    public final boolean municionInfinita;
+
     private static final List<Arma> ARMAS = crearArmas();
 
-    private Arma(String nombre, int precio, String sprite, double multDano, double multCadencia,
-                 double multCargador, int perforacionExtra, int balasExtra) {
+    private Arma(String nombre, int precio, String sprite, String sonidoDisparo, double multDano,
+                 double multCadencia, double multCargador, int perforacionExtra, int balasExtra,
+                 int paqueteMunicion, int reservaMax, boolean municionInfinita) {
         this.nombre = nombre;
         this.precio = precio;
         this.imagen = cargar(sprite);
+        this.sonidoDisparo = sonidoDisparo;
         this.multDano = multDano;
         this.multCadencia = multCadencia;
         this.multCargador = multCargador;
         this.perforacionExtra = perforacionExtra;
         this.balasExtra = balasExtra;
+        this.paqueteMunicion = paqueteMunicion;
+        this.reservaMax = reservaMax;
+        this.municionInfinita = municionInfinita;
     }
 
     // La lista de armas del juego, en el orden que se muestra en la tienda
     private static List<Arma> crearArmas() {
         List<Arma> lista = new ArrayList<>();
-        //               nombre            precio  sprite                            dano  cadencia cargador perf balas
-        lista.add(new Arma("Pistola", 0, Config.PLAYER_SPRITE, 1.0, 1.0, 1.0, 0, 0));
-        lista.add(new Arma("Escopeta", 150, "/Assets/Armas/escopeta.png", 1.8, 1.7, 0.6, 0, 2));
-        lista.add(new Arma("Rifle", 250, "/Assets/Armas/rifle.png", 1.3, 0.75, 1.2, 0, 0));
-        lista.add(new Arma("Ametralladora", 350, "/Assets/Armas/ametralladora.png", 0.9, 0.5, 2.0, 0, 0));
-        lista.add(new Arma("Francotirador", 450, "/Assets/Armas/francotirador.png", 2.5, 1.6, 0.5, 2, 0));
+        //               nombre            precio  sprite                            sonido                             dano cadencia cargador perf balas  paquete reservaMax infinita
+        lista.add(new Arma("Pistola", 0, Config.PLAYER_SPRITE, Config.SOUND_SHOOT_PISTOLA, 1.0, 1.0, 1.0, 0, 0, 0, 0, true));
+        lista.add(new Arma("Escopeta", 150, "/Assets/Armas/escopeta.png", Config.SOUND_SHOOT_ESCOPETA, 1.8, 1.7, 0.6, 0, 2, 40, 120, false));
+        lista.add(new Arma("Rifle", 250, "/Assets/Armas/rifle.png", Config.SOUND_SHOOT_RIFLE, 1.3, 0.75, 1.2, 0, 0, 60, 210, false));
+        lista.add(new Arma("Ametralladora", 350, "/Assets/Armas/ametralladora.png", Config.SOUND_SHOOT_AMETRALLADORA, 0.9, 0.5, 2.0, 0, 0, 80, 300, false));
+        lista.add(new Arma("Francotirador", 450, "/Assets/Armas/francotirador.png", Config.SOUND_SHOOT_FRANCOTIRADOR, 2.5, 1.6, 0.5, 2, 0, 30, 90, false));
         return lista;
     }
 
