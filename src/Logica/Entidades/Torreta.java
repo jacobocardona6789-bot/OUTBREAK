@@ -17,6 +17,10 @@ import java.util.List;
  */
 public class Torreta extends Entity {
 
+    // La base no gira; el canon si (mira al objetivo). El sprite unico antiguo
+    // queda solo como respaldo por si faltan los dos nuevos.
+    private final BufferedImage baseSprite = loadSprite(Config.TURRET_BASE_SPRITE);
+    private final BufferedImage canonSprite = loadSprite(Config.TURRET_CANON_SPRITE);
     private final BufferedImage sprite = loadSprite(Config.TURRET_SPRITE);
 
     private int rotationAngle = 0;
@@ -60,14 +64,25 @@ public class Torreta extends Entity {
 
     @Override
     public void draw(Graphics2D g2) {
-        if (sprite != null) {
-            AffineTransform original = g2.getTransform();
-            g2.rotate(Math.toRadians(rotationAngle), x + w / 2.0, y + h / 2.0);
+        double cx = x + w / 2.0;
+        double cy = y + h / 2.0;
+
+        // 1) Base fija (no gira)
+        if (baseSprite != null) {
+            g2.drawImage(baseSprite, (int) x, (int) y, w, h, null);
+        } else if (sprite != null) {
             g2.drawImage(sprite, (int) x, (int) y, w, h, null);
-            g2.setTransform(original);
         } else {
             g2.setColor(new Color(120, 120, 130));
             g2.fillRect((int) x, (int) y, w, h);
+        }
+
+        // 2) Canon girando hacia el objetivo (0 = hacia arriba)
+        if (canonSprite != null) {
+            AffineTransform original = g2.getTransform();
+            g2.rotate(Math.toRadians(rotationAngle), cx, cy);
+            g2.drawImage(canonSprite, (int) x, (int) y, w, h, null);
+            g2.setTransform(original);
         }
     }
 

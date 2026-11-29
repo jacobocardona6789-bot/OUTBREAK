@@ -12,6 +12,7 @@ import Logica.Entidades.Charca;
 import Logica.Entidades.Enemy;
 import Logica.Entidades.Helicoptero;
 import Logica.Entidades.Mina;
+import Logica.Entidades.NubeAcido;
 import Logica.Entidades.Perro;
 import Logica.Entidades.Player;
 import Logica.Entidades.Proyectil;
@@ -600,25 +601,34 @@ public class GamePanel extends JPanel {
     // Invocaciones del Rey
     // ------------------------------------------------------------------
 
-    // Anade los refuerzos que hayan pedido los enemigos (el Rey), hasta el maximo
+    // Anade los refuerzos que hayan pedido los enemigos (el Rey y el rugido del
+    // Bruto), hasta el maximo de invocados vivos.
     private void aplicarInvocaciones() {
-        List<Enemy> reyes = new ArrayList<>();
+        // Primero se recogen las peticiones: no se puede modificar la lista de
+        // enemigos mientras se recorre.
+        List<Enemy> peticiones = new ArrayList<>();
+        List<Integer> cantidades = new ArrayList<>();
         for (Enemy e : enemies) {
-            if (e.consumirInvocacion()) {
-                reyes.add(e);
+            int pedidas = e.consumirInvocaciones();
+            if (pedidas > 0) {
+                peticiones.add(e);
+                cantidades.add(pedidas);
             }
         }
-        for (Enemy e : reyes) {
-            if (enemies.size() >= Config.REY_MAX_ZOMBIES + 1) {   // +1 por el propio Rey
-                break;
+        for (int k = 0; k < peticiones.size(); k++) {
+            Enemy e = peticiones.get(k);
+            for (int i = 0; i < cantidades.get(k); i++) {
+                if (enemies.size() >= Config.REY_MAX_ZOMBIES + 1) {   // +1 por el propio jefe
+                    break;
+                }
+                TipoZombie tipo = elegirTipoInvocado();
+                double tam = tipo.tamano;
+                double ox = (random.nextDouble() - 0.5) * 140;
+                double oy = (random.nextDouble() - 0.5) * 140;
+                enemies.add(new Enemy(e.getX() + e.getW() / 2.0 - tam / 2.0 + ox,
+                        e.getY() + e.getH() / 2.0 - tam / 2.0 + oy, player, tipo));
+                SoundPlayer.play(Config.SOUND_REY_INVOCA);
             }
-            TipoZombie tipo = elegirTipoInvocado();
-            double tam = tipo.tamano;
-            double ox = (random.nextDouble() - 0.5) * 140;
-            double oy = (random.nextDouble() - 0.5) * 140;
-            enemies.add(new Enemy(e.getX() + e.getW() / 2.0 - tam / 2.0 + ox,
-                    e.getY() + e.getH() / 2.0 - tam / 2.0 + oy, player, tipo));
-            SoundPlayer.play(Config.SOUND_REY_INVOCA);
         }
     }
 
@@ -646,7 +656,7 @@ public class GamePanel extends JPanel {
             }
         }
 
-        // Proyectiles enemigos contra el jugador; el escupitajo deja charca al caer
+        // Proyectiles enemigos contra el jugador; al caer pueden dejar charca
         for (Enemy e : enemies) {
             for (Proyectil p : e.getProyectiles()) {
                 if (p.isActive()
@@ -655,17 +665,28 @@ public class GamePanel extends JPanel {
                     p.setActive(false);
                 }
                 if (p.debeSoltarCharca()) {
-                    charcas.add(new Charca(p.getX() + p.getW() / 2.0 - Config.CHARCA_SIZE / 2.0,
-                            p.getY() + p.getH() / 2.0 - Config.CHARCA_SIZE / 2.0));
+                    charcas.add(new Charca(p.getX() + p.getW() / 2.0 - p.getCharcaSize() / 2.0,
+                            p.getY() + p.getH() / 2.0 - p.getCharcaSize() / 2.0,
+                            p.getCharcaSize(), p.getCharcaDamage(), p.getCharcaDuracionMs()));
                     p.marcarCharcaPuesta();
                 }
             }
         }
 
-        // Charcas de escupitajo: dano por tiempo mientras el jugador las pisa
+        // Charcas: dano por tiempo mientras el jugador las pisa
         for (Charca c : charcas) {
             if (overlaps(c.getX(), c.getY(), c.getW(), c.getH(), pxLeft, pyTop, player.getW(), player.getH())) {
-                player.damage(Config.CHARCA_DAMAGE);
+                player.damage(c.getDano());
+            }
+        }
+
+        // Nubes de acido: dano leve y ralentizacion mientras el jugador las pisa
+        for (Enemy e : enemies) {
+            for (NubeAcido n : e.getNubes()) {
+                if (overlaps(n.getX(), n.getY(), n.getW(), n.getH(), pxLeft, pyTop, player.getW(), player.getH())) {
+                    player.damage(n.getDano());
+                    player.ralentizar(n.getFactor(), n.getSlowMs());
+                }
             }
         }
 
@@ -892,7 +913,7 @@ public class GamePanel extends JPanel {
             }
             case 2 -> {
                 int p = precio(Config.SHOP_PRICE_MAXHP);
-                if (progreso.getPuntos() >= p) {
+                if (progreso.getPuntos() >= p && player.puedeSubirMaxHp()) {
                     progreso.restarPuntos(p);
                     player.subirMaxHp(Config.SHOP_MAXHP_AMOUNT);
                     ok = true;
@@ -948,6 +969,12 @@ public class GamePanel extends JPanel {
         // Charcas de escupitajo (peligro en el suelo)
         for (Charca c : charcas) {
             c.draw(g2);
+        }
+        // Nubes de acido (peligro en el suelo)
+        for (Enemy e : enemies) {
+            for (NubeAcido n : e.getNubes()) {
+                n.draw(g2);
+            }
         }
         // El helicoptero solo esta presente durante el descanso entre rondas
         if (enDescanso) {
@@ -1133,7 +1160,9 @@ public class GamePanel extends JPanel {
         }
         filaTienda(g2, colIzq, colDer, fy + salto, textoMunicion, precio(Config.SHOP_PRICE_AMMO) + " pts");
         filaTienda(g2, colIzq, colDer, fy + salto * 2,
-                "[3] +" + Config.SHOP_MAXHP_AMOUNT + " de vida maxima", precio(Config.SHOP_PRICE_MAXHP) + " pts");
+                "[3] +" + Config.SHOP_MAXHP_AMOUNT + " de vida maxima  (tope +" + Config.SHOP_MAXHP_CAP
+                        + ", llevas +" + player.getMaxHpComprada() + ")",
+                precio(Config.SHOP_PRICE_MAXHP) + " pts");
         filaTienda(g2, colIzq, colDer, fy + salto * 3,
                 "[4] +" + Config.SHOP_MINES_AMOUNT + " minas", precio(Config.SHOP_PRICE_MINES) + " pts");
 

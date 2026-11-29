@@ -36,6 +36,9 @@ public class Player extends Entity {
     private int maxHp;
     private int hp;
 
+    // Vida maxima comprada en la tienda esta partida (para aplicar el tope)
+    private int maxHpComprada = 0;
+
     private boolean recargando = false;
     private long inicioRecarga = 0;
 
@@ -279,9 +282,27 @@ public class Player extends Entity {
         hp = Math.min(maxHp, hp + cantidad);
     }
 
-    public void subirMaxHp(int cantidad) {
-        maxHp += cantidad;
-        hp += cantidad;
+    // True si la tienda todavia puede subirle la vida maxima (no ha llegado al tope)
+    public boolean puedeSubirMaxHp() {
+        return maxHpComprada < Config.SHOP_MAXHP_CAP;
+    }
+
+    // Sube la vida maxima respetando el tope total comprable. Devuelve true si
+    // realmente subio algo.
+    public boolean subirMaxHp(int cantidad) {
+        int margen = Config.SHOP_MAXHP_CAP - maxHpComprada;
+        if (margen <= 0) {
+            return false;
+        }
+        int real = Math.min(cantidad, margen);
+        maxHpComprada += real;
+        maxHp += real;
+        hp += real;
+        return true;
+    }
+
+    public int getMaxHpComprada() {
+        return maxHpComprada;
     }
 
     // Se llama al cambiar de arma: cancela la recarga en curso (cada arma

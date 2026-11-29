@@ -9,9 +9,9 @@ package Logica.Entidades;
  */
 public enum Habilidad {
     NINGUNA,     // solo persigue (y dispara si TipoZombie.dispara)
-    BRUTO,       // embestida en linea recta y luego salto con onda expansiva
-    ESCUPIDOR,   // dispara y su proyectil deja una charca en el suelo
-    REY,         // invoca zombies de refuerzo y ralentiza en area por pulsos
+    BRUTO,       // doble embestida, salto con escombros/onda y rugido que cura e invoca
+    ESCUPIDOR,   // rafaga de escupitajos (dejan charca), bomba y nube de acido
+    REY,         // invoca refuerzos, aura de ralentizacion, teletransporte con lluvia
     AGARRADOR,   // se lanza hacia el jugador y lo agarra (zafarse con A/D)
     FANTASMA     // se vuelve semi-transparente a intervalos
 }

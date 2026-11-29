@@ -147,9 +147,11 @@ public final class Config {
     // --- Sonidos de los ataques de los minibosses y del agarron ---
     public static final String SOUND_BRUTO_EMBESTIDA = "/Assets/Audio/bruto_embestida.wav";
     public static final String SOUND_BRUTO_ONDA = "/Assets/Audio/bruto_onda.wav";
+    public static final String SOUND_BRUTO_RUGIDO = "/Assets/Audio/bruto_rugido.wav";
     public static final String SOUND_ESCUPIDOR_ESCUPE = "/Assets/Audio/escupidor_escupe.wav";
     public static final String SOUND_REY_INVOCA = "/Assets/Audio/rey_invoca.wav";
     public static final String SOUND_REY_PULSO = "/Assets/Audio/rey_pulso.wav";
+    public static final String SOUND_REY_TELEPORT = "/Assets/Audio/rey_teleport.wav";
     public static final String SOUND_ZOMBIE_GRAB = "/Assets/Audio/zombie_grab.wav";
 
     // --- Helicoptero (tienda): al aterrizar, rotor mientras esta en el suelo y
@@ -217,21 +219,22 @@ public final class Config {
     public static final int ZOMBIE_TANK_SIZE = 79;
     public static final long ZOMBIE_TANK_SLOW_MS = 900;
 
-    // Minibosses (3, distintos)
+    // Minibosses (3, distintos). Sus numeros base estan reforzados +50% de vida
+    // y +25% de dano (ver los valores ya multiplicados mas abajo).
     public static final int MINIBOSS_SIZE = 101;
     public static final int MINIBOSS_POINTS = 100;
     public static final String MINIBOSS_1_SPRITE = "/Assets/miniboss_1.png";
-    public static final int MINIBOSS_1_HP = 350;
+    public static final int MINIBOSS_1_HP = 525;              // 350 x 1.5
     public static final double MINIBOSS_1_SPEED = 0.55;
-    public static final int MINIBOSS_1_CONTACT_DAMAGE = 22;
+    public static final int MINIBOSS_1_CONTACT_DAMAGE = 28;   // 22 x 1.25
     public static final String MINIBOSS_2_SPRITE = "/Assets/miniboss_2.png";
-    public static final int MINIBOSS_2_HP = 260;
+    public static final int MINIBOSS_2_HP = 390;              // 260 x 1.5
     public static final double MINIBOSS_2_SPEED = 0.45;
-    public static final int MINIBOSS_2_CONTACT_DAMAGE = 18;
+    public static final int MINIBOSS_2_CONTACT_DAMAGE = 23;   // 18 x 1.25
     public static final String MINIBOSS_3_SPRITE = "/Assets/miniboss_3.png";
-    public static final int MINIBOSS_3_HP = 500;
+    public static final int MINIBOSS_3_HP = 750;              // 500 x 1.5
     public static final double MINIBOSS_3_SPEED = 0.4;
-    public static final int MINIBOSS_3_CONTACT_DAMAGE = 30;
+    public static final int MINIBOSS_3_CONTACT_DAMAGE = 38;   // 30 x 1.25
 
     // ------------------------------------------------------------------
     // Ataques de los minibosses
@@ -249,6 +252,17 @@ public final class Config {
     public static final int BRUTO_WAVE_DAMAGE = 20;           // dano de la onda
     public static final long BRUTO_WAVE_MS = 480;             // lo que dura el anillo visible
 
+    // --- Habilidades extra del Bruto ---
+    public static final int BRUTO_EMBESTIDAS = 2;             // embestidas seguidas antes del salto
+    public static final long BRUTO_ROAR_MS = 700;             // duracion del rugido (se queda quieto)
+    public static final long BRUTO_ROAR_COOLDOWN_MS = 9000;   // espera entre rugidos
+    public static final int BRUTO_ROAR_INVOCA = 2;            // zombies que invoca el rugido
+    public static final int BRUTO_ROAR_CURA = 60;             // vida que se cura al rugir
+    public static final int BRUTO_DEBRIS_COUNT = 8;           // escombros radiales al aterrizar
+    public static final int BRUTO_DEBRIS_DAMAGE = 10;         // dano de cada escombro
+    public static final double BRUTO_DEBRIS_SPEED = 4.2;      // velocidad de los escombros
+    public static final long BRUTO_DEBRIS_MS = 900;           // vida de cada escombro
+
     // Escupidor: el proyectil deja una charca en el suelo
     public static final String ENEMY_SPIT_SPRITE = "/Assets/escupitajo.png";
     public static final String CHARCA_SPRITE = "/Assets/charca.png";
@@ -256,17 +270,57 @@ public final class Config {
     public static final long CHARCA_DURATION_MS = 4000;       // cuanto dura la charca
     public static final int CHARCA_DAMAGE = 4;                // dano por impacto (con el cooldown del jugador)
 
-    // Rey: invoca refuerzos y ralentiza en area por pulsos
-    public static final long REY_SUMMON_INTERVAL_MS = 6000;   // cada cuanto invoca
-    public static final int REY_MAX_ZOMBIES = 4;              // maximo de zombies invocados vivos
+    // --- Habilidades extra del Escupidor ---
+    // Rafaga: en cada disparo lanza varios escupitajos en abanico
+    public static final int ESCUPIDOR_RAFAGA = 3;             // escupitajos por disparo
+    public static final double ESCUPIDOR_RAFAGA_ABANICO = 11; // grados entre escupitajos del abanico
+    // Bomba: escupitajo que al caer deja una explosion grande (charca danina)
+    public static final long ESCUPIDOR_BOMBA_COOLDOWN_MS = 7000;
+    public static final int ESCUPIDOR_BOMBA_SIZE = 140;       // radio de la explosion
+    public static final int ESCUPIDOR_BOMBA_DAMAGE = 20;      // dano de la explosion
+    public static final long ESCUPIDOR_BOMBA_DURACION_MS = 3200;
+    // Nube de acido: charca gaseosa que ralentiza y dana poco a poco
+    public static final long ESCUPIDOR_NUBE_COOLDOWN_MS = 9000;
+    public static final int ESCUPIDOR_NUBE_SIZE = 170;
+    public static final int ESCUPIDOR_NUBE_DAMAGE = 6;
+    public static final double ESCUPIDOR_NUBE_FACTOR = 0.55;  // ralentizacion dentro de la nube
+    public static final long ESCUPIDOR_NUBE_SLOW_MS = 400;    // se refresca mientras estas dentro
+    public static final long ESCUPIDOR_NUBE_DURACION_MS = 5000;
+
+    // Rey: invoca refuerzos, ralentiza en area, se teletransporta y hace llover
+    public static final long REY_SUMMON_INTERVAL_MS = 4000;   // cada cuanto invoca (mas rapido que antes)
+    public static final int REY_MAX_ZOMBIES = 6;              // maximo de zombies invocados vivos
     public static final long REY_PULSE_INTERVAL_MS = 5000;    // cada cuanto lanza el pulso
     public static final double REY_PULSE_RADIUS = 300;        // radio del pulso
     public static final double REY_PULSE_FACTOR = 0.5;        // factor de ralentizacion (0.5 = mitad)
     public static final long REY_PULSE_MS = 1500;             // cuanto dura la ralentizacion
     public static final long REY_PULSE_WAVE_MS = 500;         // lo que dura el anillo visible
 
+    // --- Habilidades extra del Rey ---
+    // Aura continua: ralentiza al jugador mientras este cerca (se refresca sola)
+    public static final double REY_AURA_RADIUS = 270;
+    public static final double REY_AURA_FACTOR = 0.6;
+    public static final long REY_AURA_SLOW_MS = 350;
+    // Teletransporte + lluvia de proyectiles alrededor del jugador
+    public static final long REY_TELEPORT_COOLDOWN_MS = 8000;
+    public static final double REY_TELEPORT_DIST_MIN = 240;   // distancia a la que reaparece
+    public static final double REY_TELEPORT_DIST_MAX = 340;
+    public static final int REY_LLUVIA_TOTAL = 12;            // proyectiles de la lluvia
+    public static final long REY_LLUVIA_MS = 1600;            // se reparten a lo largo de este tiempo
+    public static final int REY_LLUVIA_DAMAGE = 10;
+    public static final double REY_LLUVIA_RADIO = 260;        // radio alrededor del jugador
+    // Invocacion de emergencia: al bajar de la mitad de la vida invoca de golpe
+    public static final double REY_EMERGENCIA_UMBRAL = 0.5;
+    public static final int REY_EMERGENCIA_INVOCA = 3;
+
     // Onda expansiva (sprite placeholder)
     public static final String ONDA_SPRITE = "/Assets/onda.png";
+    // Aviso de la embestida del Bruto (sprite) y escombros del salto
+    public static final String BRUTO_TELEGRAPH_SPRITE = "/Assets/aviso_bruto.png";
+    public static final String BRUTO_DEBRIS_SPRITE = "/Assets/escombro.png";
+    // Bomba y nube de acido del Escupidor
+    public static final String BOMBA_ACIDO_SPRITE = "/Assets/bomba_acido.png";
+    public static final String NUBE_ACIDO_SPRITE = "/Assets/nube_acido.png";
 
     // ------------------------------------------------------------------
     // Nuevos zombies
@@ -362,7 +416,12 @@ public final class Config {
     public static final long DOG_HIT_COOLDOWN_MS = 500;
     public static final double DOG_AGGRO = 320;
 
+    // La torreta se dibuja con dos sprites: la base (que NO gira) y el canon
+    // (que si gira hacia el objetivo). TURRET_SPRITE se usa solo como respaldo
+    // si faltan los dos anteriores.
     public static final String TURRET_SPRITE = "/Assets/turret.png";
+    public static final String TURRET_BASE_SPRITE = "/Assets/turret_base.png";
+    public static final String TURRET_CANON_SPRITE = "/Assets/turret_canon.png";
     public static final int TURRET_SIZE = 44;
     public static final double TURRET_RANGE = 430;
     public static final long TURRET_FIRE_MS = 600;
@@ -375,13 +434,16 @@ public final class Config {
     public static final double MINE_RADIUS = 90;
 
     // ------------------------------------------------------------------
-    // Proyectiles enemigos (miniboss escupidor)
+    // Proyectiles enemigos (zombie tirador y miniboss escupidor)
     // ------------------------------------------------------------------
     public static final int ENEMY_BULLET_SIZE = 14;
     public static final double ENEMY_BULLET_SPEED = 7;
     public static final int ENEMY_BULLET_DAMAGE = 12;
     public static final long ENEMY_SHOOT_INTERVAL_MS = 1600;
     public static final long ENEMY_BULLET_LIFETIME_MS = 4000;   // cuanto dura un proyectil enemigo
+    // Sprite del proyectil enemigo simple (zombie tirador). El escupidor usa
+    // ENEMY_SPIT_SPRITE y la bomba BOMBA_ACIDO_SPRITE.
+    public static final String ENEMY_BULLET_SPRITE = "/Assets/proyectil_enemigo.png";
 
     // ------------------------------------------------------------------
     // Tienda (helicoptero)
@@ -405,10 +467,12 @@ public final class Config {
     public static final double HELI_DESCENT_SCALE = 2.6;
     public static final int SHOP_PRICE_HEAL = 40;
     public static final int SHOP_PRICE_AMMO = 20;
-    public static final int SHOP_PRICE_MAXHP = 80;
+    public static final int SHOP_PRICE_MAXHP = 140;   // nerf: antes 80
     public static final int SHOP_PRICE_MINES = 30;
     public static final int SHOP_HEAL_AMOUNT = 50;
-    public static final int SHOP_MAXHP_AMOUNT = 20;
+    public static final int SHOP_MAXHP_AMOUNT = 10;   // nerf: antes 20
+    // Tope de vida maxima que se puede comprar por partida (sumando compras)
+    public static final int SHOP_MAXHP_CAP = 100;     // +100 como maximo
     public static final int SHOP_MINES_AMOUNT = 2;
 
     // ------------------------------------------------------------------
