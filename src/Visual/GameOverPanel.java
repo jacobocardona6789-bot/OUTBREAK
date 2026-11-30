@@ -1,8 +1,8 @@
 package Visual;
 
-import Logica.Config;
-import Logica.Puntaje;
-import Logica.ResultadoPartida;
+import Logic.Config;
+import Logic.Score;
+import Logic.GameResult;
 
 import javax.swing.JPanel;
 import java.awt.Color;
@@ -27,22 +27,22 @@ import java.awt.image.BufferedImage;
  *
  * <p>Se llega aqui desde el boton "Terminar run y volver al menu" del arbol de
  * habilidades. Como en el resto de paneles, usa la fuente del juego
- * ({@link Fuente}) y los sprites de {@code Assets/UI}.</p>
+ * ({@link GameFont}) y los sprites de {@code Assets/UI}.</p>
  */
 public class GameOverPanel extends JPanel {
 
-    private final int ancho;
-    private final int alto;
-    private final ResultadoPartida resultado;
-    private final Runnable alMenu;
+    private final int width;
+    private final int height;
+    private final GameResult result;
+    private final Runnable onMenu;
 
     // Sprites de la interfaz
-    private final BufferedImage fondo = Sprites.cargar(Config.UI_FONDO_ARBOL);
-    private final BufferedImage botonSprite = Sprites.cargar(Config.UI_BOTON);
-    private final BufferedImage botonHoverSprite = Sprites.cargar(Config.UI_BOTON_HOVER);
-    private final BufferedImage panelSprite = Sprites.cargar(Config.UI_PANEL);
+    private final BufferedImage background = Sprites.load(Config.UI_TREE_BACKGROUND);
+    private final BufferedImage buttonSprite = Sprites.load(Config.UI_BUTTON);
+    private final BufferedImage buttonHoverSprite = Sprites.load(Config.UI_BUTTON_HOVER);
+    private final BufferedImage panelSprite = Sprites.load(Config.UI_PANEL);
 
-    private final Rectangle botonMenu = new Rectangle();
+    private final Rectangle buttonMenu = new Rectangle();
 
     private int mouseX = -1;
     private int mouseY = -1;
@@ -51,24 +51,24 @@ public class GameOverPanel extends JPanel {
     // Inicializacion y eventos
     // ------------------------------------------------------------------
 
-    public GameOverPanel(int ancho, int alto, ResultadoPartida resultado, Runnable alMenu) {
-        this.ancho = ancho;
-        this.alto = alto;
-        this.resultado = resultado;
-        this.alMenu = alMenu;
+    public GameOverPanel(int width, int height, GameResult result, Runnable onMenu) {
+        this.width = width;
+        this.height = height;
+        this.result = result;
+        this.onMenu = onMenu;
 
-        setPreferredSize(new Dimension(ancho, alto));
+        setPreferredSize(new Dimension(width, height));
         setFocusable(true);
         setBackground(new Color(16, 18, 24));
 
-        calcularLayout();
+        calculateLayout();
 
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
                 requestFocusInWindow();
-                if (botonMenu.contains(e.getPoint())) {
-                    alMenu.run();
+                if (buttonMenu.contains(e.getPoint())) {
+                    onMenu.run();
                 }
             }
 
@@ -93,7 +93,7 @@ public class GameOverPanel extends JPanel {
             @Override
             public void keyPressed(KeyEvent e) {
                 if (e.getKeyCode() == KeyEvent.VK_ENTER || e.getKeyCode() == KeyEvent.VK_ESCAPE) {
-                    alMenu.run();
+                    onMenu.run();
                 }
             }
         });
@@ -103,10 +103,10 @@ public class GameOverPanel extends JPanel {
     // Layout
     // ------------------------------------------------------------------
 
-    private void calcularLayout() {
+    private void calculateLayout() {
         int bw = 420;
         int bh = 62;
-        botonMenu.setBounds((ancho - bw) / 2, alto - 120, bw, bh);
+        buttonMenu.setBounds((width - bw) / 2, height - 120, bw, bh);
     }
 
     // ------------------------------------------------------------------
@@ -121,77 +121,77 @@ public class GameOverPanel extends JPanel {
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
         // Fondo con un velo para dar tono de derrota
-        if (fondo != null) {
-            g2.drawImage(fondo, 0, 0, ancho, alto, null);
+        if (background != null) {
+            g2.drawImage(background, 0, 0, width, height, null);
         } else {
             g2.setColor(new Color(16, 18, 24));
-            g2.fillRect(0, 0, ancho, alto);
+            g2.fillRect(0, 0, width, height);
         }
         g2.setColor(new Color(0, 0, 0, 90));
-        g2.fillRect(0, 0, ancho, alto);
+        g2.fillRect(0, 0, width, height);
 
-        String nombre = resultado == null ? "" : resultado.getNombre();
-        int puntos = resultado == null ? 0 : resultado.getPuntaje();
-        String tiempo = resultado == null ? Puntaje.formatear(0) : resultado.getTiempoFormateado();
-        boolean recordPuntaje = resultado != null && resultado.isNuevoRecordPuntaje();
-        boolean recordTiempo = resultado != null && resultado.isNuevoRecordTiempo();
+        String name = result == null ? "" : result.getName();
+        int points = result == null ? 0 : result.getScore();
+        String time = result == null ? Score.format(0) : result.getFormattedTime();
+        boolean recordScore = result != null && result.isNewScoreRecord();
+        boolean recordTime = result != null && result.isNewTimeRecord();
 
         // Titulo
         g2.setColor(new Color(220, 60, 60));
-        g2.setFont(Fuente.get(Font.BOLD, 68));
-        centrar(g2, Config.GAMEOVER_TITULO, ancho / 2, 160);
+        g2.setFont(GameFont.get(Font.BOLD, 68));
+        center(g2, Config.GAMEOVER_TITLE, width / 2, 160);
 
-        if (!nombre.isEmpty()) {
+        if (!name.isEmpty()) {
             g2.setColor(new Color(210, 215, 225));
-            g2.setFont(Fuente.get(Font.PLAIN, 24));
-            centrar(g2, "Jugador: " + nombre, ancho / 2, 212);
+            g2.setFont(GameFont.get(Font.PLAIN, 24));
+            center(g2, "Jugador: " + name, width / 2, 212);
         }
 
         // Panel de estadisticas
         int pw = 640;
         int ph = 320;
-        int px = (ancho - pw) / 2;
+        int px = (width - pw) / 2;
         int py = 260;
-        Ui.dibujarCaja(g2, new Rectangle(px, py, pw, ph), panelSprite);
+        Ui.drawBox(g2, new Rectangle(px, py, pw, ph), panelSprite);
 
         // Puntaje
-        int fila = py + 52;
+        int row = py + 52;
         g2.setColor(new Color(255, 205, 110));
-        g2.setFont(Fuente.get(Font.BOLD, 22));
-        centrar(g2, "PUNTAJE", ancho / 2, fila);
+        g2.setFont(GameFont.get(Font.BOLD, 22));
+        center(g2, "PUNTAJE", width / 2, row);
         g2.setColor(Color.WHITE);
-        g2.setFont(Fuente.get(Font.BOLD, 46));
-        centrar(g2, String.valueOf(puntos), ancho / 2, fila + 50);
-        if (recordPuntaje) {
+        g2.setFont(GameFont.get(Font.BOLD, 46));
+        center(g2, String.valueOf(points), width / 2, row + 50);
+        if (recordScore) {
             g2.setColor(new Color(255, 225, 120));
-            g2.setFont(Fuente.get(Font.BOLD, 18));
-            centrar(g2, Config.GAMEOVER_NUEVO_RECORD, ancho / 2, fila + 80);
+            g2.setFont(GameFont.get(Font.BOLD, 18));
+            center(g2, Config.GAMEOVER_NEW_RECORD, width / 2, row + 80);
         }
 
         // Tiempo
-        fila = py + 186;
+        row = py + 186;
         g2.setColor(new Color(180, 220, 255));
-        g2.setFont(Fuente.get(Font.BOLD, 22));
-        centrar(g2, "TIEMPO", ancho / 2, fila);
+        g2.setFont(GameFont.get(Font.BOLD, 22));
+        center(g2, "TIEMPO", width / 2, row);
         g2.setColor(Color.WHITE);
-        g2.setFont(Fuente.get(Font.BOLD, 46));
-        centrar(g2, tiempo, ancho / 2, fila + 50);
-        if (recordTiempo) {
+        g2.setFont(GameFont.get(Font.BOLD, 46));
+        center(g2, time, width / 2, row + 50);
+        if (recordTime) {
             g2.setColor(new Color(180, 220, 255));
-            g2.setFont(Fuente.get(Font.BOLD, 18));
-            centrar(g2, Config.GAMEOVER_NUEVO_RECORD, ancho / 2, fila + 80);
+            g2.setFont(GameFont.get(Font.BOLD, 18));
+            center(g2, Config.GAMEOVER_NEW_RECORD, width / 2, row + 80);
         }
 
         // Boton para volver al menu
-        dibujarBoton(g2, botonMenu, Config.GAMEOVER_BOTON_MENU);
+        drawButton(g2, buttonMenu, Config.GAMEOVER_BUTTON_MENU);
     }
 
-    private void dibujarBoton(Graphics2D g2, Rectangle r, String texto) {
-        Ui.dibujarBoton(g2, r, texto, botonSprite, botonHoverSprite,
+    private void drawButton(Graphics2D g2, Rectangle r, String text) {
+        Ui.drawButton(g2, r, text, buttonSprite, buttonHoverSprite,
                 r.contains(mouseX, mouseY), 22);
     }
 
-    private void centrar(Graphics2D g2, String texto, int cx, int y) {
-        Ui.centrar(g2, texto, cx, y);
+    private void center(Graphics2D g2, String text, int cx, int y) {
+        Ui.center(g2, text, cx, y);
     }
 }

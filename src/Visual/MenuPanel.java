@@ -1,9 +1,9 @@
 package Visual;
 
-import Eventos.Musica;
-import Logica.Config;
-import Logica.Puntaje;
-import Logica.Records;
+import Events.Music;
+import Logic.Config;
+import Logic.Score;
+import Logic.Records;
 
 import javax.swing.JPanel;
 import javax.swing.Timer;
@@ -33,80 +33,80 @@ import java.util.function.Consumer;
  *
  * <p>Despues aparece el menu con tres opciones (nueva partida, instrucciones y
  * records) y una caja para escribir el nombre del jugador. Al pulsar "Iniciar
- * nueva partida" se avisa con el nombre a traves de {@code alIniciar}.</p>
+ * nueva partida" se avisa con el nombre a traves de {@code onStart}.</p>
  *
- * <p>Todo se dibuja con la fuente del juego ({@link Fuente}) y los sprites de
- * {@code Assets/UI}, de modo que se puede reemplazar sin tocar el codigo.</p>
+ * <p>Todo se dibuja con la fuente del juego ({@link GameFont}) y los sprites de
+ * {@code Assets/UI}.</p>
  */
 public class MenuPanel extends JPanel {
 
     // Pantallas de la presentacion y del menu
-    private enum Pantalla { INTRO_JAVA, INTRO_CREDITOS, INTRO_UAM, MENU, INSTRUCCIONES, RECORDS }
+    private enum Screen { INTRO_JAVA, INTRO_CREDITS, INTRO_UAM, MENU, INSTRUCTIONS, RECORDS }
 
-    private final int ancho;
-    private final int alto;
+    private final int width;
+    private final int height;
     private final Records records;
-    private final Consumer<String> alIniciar;
+    private final Consumer<String> onStart;
 
-    private Pantalla pantalla = Pantalla.INTRO_JAVA;
+    private Screen screen = Screen.INTRO_JAVA;
 
     // Sprites de la interfaz
-    private final BufferedImage fondo = Sprites.cargar(Config.UI_FONDO_ARBOL);
-    private final BufferedImage logoJava = Sprites.cargar(Config.MENU_LOGO_JAVA);
-    private final BufferedImage logoUam = Sprites.cargar(Config.MENU_LOGO_UAM);
-    private final BufferedImage botonSprite = Sprites.cargar(Config.UI_BOTON);
-    private final BufferedImage botonHoverSprite = Sprites.cargar(Config.UI_BOTON_HOVER);
-    private final BufferedImage panelSprite = Sprites.cargar(Config.UI_PANEL);
+    private final BufferedImage background = Sprites.load(Config.UI_TREE_BACKGROUND);
+    private final BufferedImage logoJava = Sprites.load(Config.MENU_LOGO_JAVA);
+    private final BufferedImage logoUam = Sprites.load(Config.MENU_LOGO_UAM);
+    private final BufferedImage buttonSprite = Sprites.load(Config.UI_BUTTON);
+    private final BufferedImage buttonHoverSprite = Sprites.load(Config.UI_BUTTON_HOVER);
+    private final BufferedImage panelSprite = Sprites.load(Config.UI_PANEL);
 
     // Temporizadores: uno para la presentacion y otro para el parpadeo del cursor
-    private final Timer avanceIntro;
-    private final Timer parpadeoCursor;
+    private final Timer advanceIntro;
+    private final Timer blinkCursor;
 
     // Zonas pulsables
-    private final Rectangle botonNueva = new Rectangle();
-    private final Rectangle botonInstrucciones = new Rectangle();
-    private final Rectangle botonRecords = new Rectangle();
-    private final Rectangle botonVolver = new Rectangle();
-    private final Rectangle cajaNombre = new Rectangle();
+    private final Rectangle buttonNew = new Rectangle();
+    private final Rectangle buttonInstructions = new Rectangle();
+    private final Rectangle buttonRecords = new Rectangle();
+    private final Rectangle buttonBack = new Rectangle();
+    private final Rectangle boxName = new Rectangle();
 
     // Nombre escrito por el jugador
-    private String nombre = "";
-    private long cursorDesde = System.currentTimeMillis();
+    private String name = "";
+    private long cursorFrom = System.currentTimeMillis();
     // Momento del ultimo salto de la intro con tecla (para no escribir ese char)
-    private long ultimoSaltoTecla = 0;
+    private long lastJumpKey = 0;
 
     private int mouseX = -1;
     private int mouseY = -1;
 
-    public MenuPanel(int ancho, int alto, Records records, Consumer<String> alIniciar) {
-        this.ancho = ancho;
-        this.alto = alto;
+    public MenuPanel(int width, int height, Records records, Consumer<String> onStart) {
+        this.width = width;
+        this.height = height;
         this.records = records;
-        this.alIniciar = alIniciar;
+        this.onStart = onStart;
 
-        setPreferredSize(new Dimension(ancho, alto));
+        setPreferredSize(new Dimension(width, height));
         setFocusable(true);
         setBackground(new Color(16, 18, 24));
 
         // Empieza la musica tranquila del menu
-        Musica.reproducir(Config.MUSICA_DESCANSO);
+        Music.play(Config.MUSIC_REST);
 
-        calcularLayout();
+        calculateLayout();
 
-        avanceIntro = new Timer((int) Config.MENU_INTRO_MS, e -> avanzarIntro());
-        avanceIntro.start();
-        parpadeoCursor = new Timer(500, e -> {
-            if (pantalla == Pantalla.MENU) {
+        advanceIntro = new Timer((int) Config.MENU_INTRO_MS, e -> advanceIntro());
+        advanceIntro.start();
+        blinkCursor = new Timer(500, e -> {
+            if (screen == Screen.MENU) {
                 repaint();
             }
         });
-        parpadeoCursor.start();
+        blinkCursor.start();
 
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
                 requestFocusInWindow();
-                pulsar(e.getPoint());
+                press(e.getPoint());
             }
 
             @Override
@@ -129,25 +129,25 @@ public class MenuPanel extends JPanel {
         addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
-                if (esIntro(pantalla)) {
-                    ultimoSaltoTecla = System.currentTimeMillis();
-                    avanzarIntro();
+                if (isIntro(screen)) {
+                    lastJumpKey = System.currentTimeMillis();
+                    advanceIntro();
                     return;
                 }
-                if (pantalla == Pantalla.INSTRUCCIONES || pantalla == Pantalla.RECORDS) {
-                    irAlMenu(e.getKeyCode());
+                if (screen == Screen.INSTRUCTIONS || screen == Screen.RECORDS) {
+                    goToMenu(e.getKeyCode());
                     return;
                 }
-                if (pantalla == Pantalla.MENU) {
+                if (screen == Screen.MENU) {
                     if (e.getKeyCode() == KeyEvent.VK_BACK_SPACE) {
-                        if (!nombre.isEmpty()) {
-                            nombre = nombre.substring(0, nombre.length() - 1);
+                        if (!name.isEmpty()) {
+                            name = name.substring(0, name.length() - 1);
                         }
                         repaint();
                     } else if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-                        iniciarPartida();
+                        startMatch();
                     } else if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
-                        nombre = "";
+                        name = "";
                         repaint();
                     }
                 }
@@ -155,11 +155,11 @@ public class MenuPanel extends JPanel {
 
             @Override
             public void keyTyped(KeyEvent e) {
-                if (pantalla != Pantalla.MENU) {
+                if (screen != Screen.MENU) {
                     return;
                 }
                 // La tecla que salto la presentacion no debe escribirse en el nombre
-                if (System.currentTimeMillis() - ultimoSaltoTecla < 150) {
+                if (System.currentTimeMillis() - lastJumpKey < 150) {
                     return;
                 }
                 char c = e.getKeyChar();
@@ -167,8 +167,8 @@ public class MenuPanel extends JPanel {
                     return;   // el borrado ya se atiende en keyPressed
                 }
                 if ((Character.isLetterOrDigit(c) || c == ' ' || c == '_' || c == '-' || c == '.')
-                        && nombre.length() < Config.MENU_NOMBRE_MAX) {
-                    nombre += c;
+                        && name.length() < Config.MENU_NAME_MAX) {
+                    name += c;
                     repaint();
                 }
             }
@@ -176,46 +176,46 @@ public class MenuPanel extends JPanel {
     }
 
     // Calcula las zonas de los botones y de la caja de nombre
-    private void calcularLayout() {
-        int cx = ancho / 2;
+    private void calculateLayout() {
+        int cx = width / 2;
         int bw = 440;
         int bh = 62;
         int gap = 20;
 
-        cajaNombre.setBounds(cx - bw / 2, 210, bw, 56);
+        boxName.setBounds(cx - bw / 2, 210, bw, 56);
 
         int by = 330;
-        botonNueva.setBounds(cx - bw / 2, by, bw, bh);
-        botonInstrucciones.setBounds(cx - bw / 2, by + bh + gap, bw, bh);
-        botonRecords.setBounds(cx - bw / 2, by + 2 * (bh + gap), bw, bh);
+        buttonNew.setBounds(cx - bw / 2, by, bw, bh);
+        buttonInstructions.setBounds(cx - bw / 2, by + bh + gap, bw, bh);
+        buttonRecords.setBounds(cx - bw / 2, by + 2 * (bh + gap), bw, bh);
 
-        botonVolver.setBounds(cx - 220, alto - 120, 440, bh);
+        buttonBack.setBounds(cx - 220, height - 120, 440, bh);
     }
 
     // Al salir de la pantalla se detienen los temporizadores
     @Override
     public void removeNotify() {
         super.removeNotify();
-        avanceIntro.stop();
-        parpadeoCursor.stop();
+        advanceIntro.stop();
+        blinkCursor.stop();
     }
 
     // ------------------------------------------------------------------
     // Interaccion
     // ------------------------------------------------------------------
 
-    private static boolean esIntro(Pantalla p) {
-        return p == Pantalla.INTRO_JAVA || p == Pantalla.INTRO_CREDITOS || p == Pantalla.INTRO_UAM;
+    private static boolean isIntro(Screen p) {
+        return p == Screen.INTRO_JAVA || p == Screen.INTRO_CREDITS || p == Screen.INTRO_UAM;
     }
 
     // Avanza una pantalla de la presentacion (clic, tecla o paso del tiempo)
-    private void avanzarIntro() {
-        switch (pantalla) {
-            case INTRO_JAVA -> pantalla = Pantalla.INTRO_CREDITOS;
-            case INTRO_CREDITOS -> pantalla = Pantalla.INTRO_UAM;
+    private void advanceIntro() {
+        switch (screen) {
+            case INTRO_JAVA -> screen = Screen.INTRO_CREDITS;
+            case INTRO_CREDITS -> screen = Screen.INTRO_UAM;
             case INTRO_UAM -> {
-                pantalla = Pantalla.MENU;
-                avanceIntro.stop();
+                screen = Screen.MENU;
+                advanceIntro.stop();
             }
             default -> {
             }
@@ -223,34 +223,34 @@ public class MenuPanel extends JPanel {
         repaint();
     }
 
-    private void irAlMenu(int tecla) {
-        if (tecla == KeyEvent.VK_ESCAPE || tecla == KeyEvent.VK_ENTER
-                || tecla == KeyEvent.VK_BACK_SPACE) {
-            pantalla = Pantalla.MENU;
+    private void goToMenu(int key) {
+        if (key == KeyEvent.VK_ESCAPE || key == KeyEvent.VK_ENTER
+                || key == KeyEvent.VK_BACK_SPACE) {
+            screen = Screen.MENU;
             repaint();
         }
     }
 
-    private void pulsar(Point p) {
-        if (esIntro(pantalla)) {
-            avanzarIntro();
+    private void press(Point p) {
+        if (isIntro(screen)) {
+            advanceIntro();
             return;
         }
-        switch (pantalla) {
+        switch (screen) {
             case MENU -> {
-                if (botonNueva.contains(p)) {
-                    iniciarPartida();
-                } else if (botonInstrucciones.contains(p)) {
-                    pantalla = Pantalla.INSTRUCCIONES;
+                if (buttonNew.contains(p)) {
+                    startMatch();
+                } else if (buttonInstructions.contains(p)) {
+                    screen = Screen.INSTRUCTIONS;
                     repaint();
-                } else if (botonRecords.contains(p)) {
-                    pantalla = Pantalla.RECORDS;
+                } else if (buttonRecords.contains(p)) {
+                    screen = Screen.RECORDS;
                     repaint();
                 }
             }
-            case INSTRUCCIONES, RECORDS -> {
-                if (botonVolver.contains(p)) {
-                    pantalla = Pantalla.MENU;
+            case INSTRUCTIONS, RECORDS -> {
+                if (buttonBack.contains(p)) {
+                    screen = Screen.MENU;
                     repaint();
                 }
             }
@@ -259,11 +259,11 @@ public class MenuPanel extends JPanel {
         }
     }
 
-    private void iniciarPartida() {
-        avanceIntro.stop();
-        parpadeoCursor.stop();
-        Musica.detener();
-        alIniciar.accept(nombre);
+    private void startMatch() {
+        advanceIntro.stop();
+        blinkCursor.stop();
+        Music.stop();
+        onStart.accept(name);
     }
 
     // ------------------------------------------------------------------
@@ -278,175 +278,175 @@ public class MenuPanel extends JPanel {
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
         // Fondo
-        if (fondo != null) {
-            g2.drawImage(fondo, 0, 0, ancho, alto, null);
+        if (background != null) {
+            g2.drawImage(background, 0, 0, width, height, null);
         } else {
             g2.setColor(new Color(16, 18, 24));
-            g2.fillRect(0, 0, ancho, alto);
+            g2.fillRect(0, 0, width, height);
         }
 
-        switch (pantalla) {
+        switch (screen) {
             case INTRO_JAVA -> drawIntroJava(g2);
-            case INTRO_CREDITOS -> drawIntroCreditos(g2);
+            case INTRO_CREDITS -> drawCreditsIntro(g2);
             case INTRO_UAM -> drawIntroUam(g2);
             case MENU -> drawMenu(g2);
-            case INSTRUCCIONES -> drawInstrucciones(g2);
+            case INSTRUCTIONS -> drawInstructions(g2);
             case RECORDS -> drawRecords(g2);
         }
 
         // Pista para saltar la presentacion
-        if (esIntro(pantalla)) {
+        if (isIntro(screen)) {
             g2.setColor(new Color(200, 205, 215));
-            g2.setFont(Fuente.get(Font.PLAIN, 15));
-            centrar(g2, Config.MENU_PISTA_CONTINUAR, ancho / 2, alto - 48);
+            g2.setFont(GameFont.get(Font.PLAIN, 15));
+            center(g2, Config.MENU_HINT_CONTINUE, width / 2, height - 48);
         }
     }
 
     private void drawIntroJava(Graphics2D g2) {
         g2.setColor(new Color(245, 165, 60));
-        g2.setFont(Fuente.get(Font.BOLD, 44));
-        centrar(g2, Config.MENU_TEXTO_JAVA, ancho / 2, alto / 2 - 150);
-        dibujarEscalado(g2, logoJava, ancho / 2, alto / 2 + 60, 420, 340);
+        g2.setFont(GameFont.get(Font.BOLD, 44));
+        center(g2, Config.MENU_TEXT_JAVA, width / 2, height / 2 - 150);
+        drawScaled(g2, logoJava, width / 2, height / 2 + 60, 420, 340);
     }
 
-    private void drawIntroCreditos(Graphics2D g2) {
+    private void drawCreditsIntro(Graphics2D g2) {
         g2.setColor(new Color(235, 238, 245));
-        g2.setFont(Fuente.get(Font.BOLD, 40));
-        centrar(g2, Config.MENU_TEXTO_CREDITOS, ancho / 2, alto / 2);
+        g2.setFont(GameFont.get(Font.BOLD, 40));
+        center(g2, Config.MENU_TEXT_CREDITS, width / 2, height / 2);
     }
 
     private void drawIntroUam(Graphics2D g2) {
-        dibujarEscalado(g2, logoUam, ancho / 2, alto / 2 - 40, 820, 360);
+        drawScaled(g2, logoUam, width / 2, height / 2 - 40, 820, 360);
         g2.setColor(new Color(120, 180, 240));
-        g2.setFont(Fuente.get(Font.BOLD, 36));
-        centrar(g2, Config.MENU_TEXTO_UAM, ancho / 2, alto / 2 + 220);
+        g2.setFont(GameFont.get(Font.BOLD, 36));
+        center(g2, Config.MENU_TEXT_UAM, width / 2, height / 2 + 220);
     }
 
     private void drawMenu(Graphics2D g2) {
         g2.setColor(new Color(235, 238, 245));
-        g2.setFont(Fuente.get(Font.BOLD, 56));
-        centrar(g2, Config.MENU_TITULO, ancho / 2, 110);
+        g2.setFont(GameFont.get(Font.BOLD, 56));
+        center(g2, Config.MENU_TITLE, width / 2, 110);
 
         // Caja del nombre
-        g2.setFont(Fuente.get(Font.BOLD, 18));
+        g2.setFont(GameFont.get(Font.BOLD, 18));
         g2.setColor(new Color(200, 205, 215));
-        centrar(g2, Config.MENU_ETIQUETA_NOMBRE, ancho / 2, cajaNombre.y - 12);
+        center(g2, Config.MENU_LABEL_NAME, width / 2, boxName.y - 12);
 
-        dibujarCaja(g2, cajaNombre);
-        String textoNombre = nombre.isEmpty() ? "" : nombre;
-        boolean cursor = (System.currentTimeMillis() - cursorDesde) % 1000 < 500;
-        g2.setFont(Fuente.get(Font.PLAIN, 24));
-        int nombreW = g2.getFontMetrics().stringWidth(textoNombre);
-        int nx = cajaNombre.x + cajaNombre.width / 2 - nombreW / 2;
-        int ny = cajaNombre.y + cajaNombre.height / 2 + 8;
-        if (nombre.isEmpty()) {
+        drawBox(g2, boxName);
+        String textName = name.isEmpty() ? "" : name;
+        boolean cursor = (System.currentTimeMillis() - cursorFrom) % 1000 < 500;
+        g2.setFont(GameFont.get(Font.PLAIN, 24));
+        int nameW = g2.getFontMetrics().stringWidth(textName);
+        int nx = boxName.x + boxName.width / 2 - nameW / 2;
+        int ny = boxName.y + boxName.height / 2 + 8;
+        if (name.isEmpty()) {
             g2.setColor(new Color(140, 145, 155));
             String ph = "Escribe tu nombre";
             int phW = g2.getFontMetrics().stringWidth(ph);
-            g2.drawString(ph, cajaNombre.x + cajaNombre.width / 2 - phW / 2, ny);
+            g2.drawString(ph, boxName.x + boxName.width / 2 - phW / 2, ny);
         } else {
             g2.setColor(Color.WHITE);
-            g2.drawString(textoNombre, nx, ny);
+            g2.drawString(textName, nx, ny);
         }
         if (cursor) {
-            int cx = nombre.isEmpty() ? cajaNombre.x + cajaNombre.width / 2 + 80 : nx + nombreW + 3;
+            int cx = name.isEmpty() ? boxName.x + boxName.width / 2 + 80 : nx + nameW + 3;
             g2.setColor(new Color(235, 238, 245));
-            g2.fillRect(cx, cajaNombre.y + 12, 3, cajaNombre.height - 24);
+            g2.fillRect(cx, boxName.y + 12, 3, boxName.height - 24);
         }
 
         // Botones
-        dibujarBoton(g2, botonNueva, Config.MENU_BOTON_NUEVA);
-        dibujarBoton(g2, botonInstrucciones, Config.MENU_BOTON_INSTRUCCIONES);
-        dibujarBoton(g2, botonRecords, Config.MENU_BOTON_RECORDS);
+        drawButton(g2, buttonNew, Config.MENU_BUTTON_NEW);
+        drawButton(g2, buttonInstructions, Config.MENU_BUTTON_INSTRUCTIONS);
+        drawButton(g2, buttonRecords, Config.MENU_BUTTON_RECORDS);
 
         // Resumen de records
-        g2.setFont(Fuente.get(Font.PLAIN, 17));
+        g2.setFont(GameFont.get(Font.PLAIN, 17));
         g2.setColor(new Color(200, 205, 215));
-        String r1 = "Mejor puntaje: " + records.getMejorPuntaje()
-                + (records.getNombrePuntaje().isEmpty() ? "" : "  (" + records.getNombrePuntaje() + ")");
-        String r2 = "Mejor tiempo: " + Puntaje.formatear(records.getMejorTiempoSeg())
-                + (records.getNombreTiempo().isEmpty() ? "" : "  (" + records.getNombreTiempo() + ")");
-        centrar(g2, r1, ancho / 2, alto - 120);
-        centrar(g2, r2, ancho / 2, alto - 94);
+        String r1 = "Mejor puntaje: " + records.getBestScore()
+                + (records.getScoreName().isEmpty() ? "" : "  (" + records.getScoreName() + ")");
+        String r2 = "Mejor tiempo: " + Score.format(records.getBestTimeSec())
+                + (records.getTimeName().isEmpty() ? "" : "  (" + records.getTimeName() + ")");
+        center(g2, r1, width / 2, height - 120);
+        center(g2, r2, width / 2, height - 94);
     }
 
-    private void drawInstrucciones(Graphics2D g2) {
+    private void drawInstructions(Graphics2D g2) {
         g2.setColor(new Color(235, 238, 245));
-        g2.setFont(Fuente.get(Font.BOLD, 40));
-        centrar(g2, "INSTRUCCIONES", ancho / 2, 80);
+        g2.setFont(GameFont.get(Font.BOLD, 40));
+        center(g2, "INSTRUCCIONES", width / 2, 80);
 
-        g2.setFont(Fuente.get(Font.PLAIN, 19));
+        g2.setFont(GameFont.get(Font.PLAIN, 19));
         g2.setColor(new Color(220, 225, 235));
         int y = 150;
-        int salto = 30;
-        for (String linea : Config.MENU_INSTRUCCIONES) {
-            centrar(g2, linea, ancho / 2, y);
-            y += salto;
+        int jump = 30;
+        for (String line : Config.MENU_INSTRUCTIONS) {
+            center(g2, line, width / 2, y);
+            y += jump;
         }
 
-        dibujarBoton(g2, botonVolver, Config.MENU_BOTON_VOLVER);
+        drawButton(g2, buttonBack, Config.MENU_BUTTON_BACK);
     }
 
     private void drawRecords(Graphics2D g2) {
         g2.setColor(new Color(235, 238, 245));
-        g2.setFont(Fuente.get(Font.BOLD, 40));
-        centrar(g2, Config.MENU_RECORDS_TITULO, ancho / 2, 100);
+        g2.setFont(GameFont.get(Font.BOLD, 40));
+        center(g2, Config.MENU_RECORDS_TITLE, width / 2, 100);
 
-        if (!records.hayRecords()) {
-            g2.setFont(Fuente.get(Font.PLAIN, 24));
+        if (!records.hasRecords()) {
+            g2.setFont(GameFont.get(Font.PLAIN, 24));
             g2.setColor(new Color(200, 205, 215));
-            centrar(g2, Config.MENU_RECORDS_VACIO, ancho / 2, alto / 2 - 40);
-            dibujarBoton(g2, botonVolver, Config.MENU_BOTON_VOLVER);
+            center(g2, Config.MENU_RECORDS_EMPTY, width / 2, height / 2 - 40);
+            drawButton(g2, buttonBack, Config.MENU_BUTTON_BACK);
             return;
         }
 
         // Dos columnas: mejores puntajes a la izquierda, mejores tiempos a la derecha
-        int cxIzq = ancho / 4;
-        int cxDer = ancho * 3 / 4;
-        dibujarTabla(g2, Config.MENU_RECORDS_PUNTAJE, records.getMejoresPuntajes(), cxIzq,
+        int cxLeft = width / 4;
+        int cxRight = width * 3 / 4;
+        drawTable(g2, Config.MENU_RECORDS_SCORE, records.getBestScores(), cxLeft,
                 new Color(255, 205, 110), false);
-        dibujarTabla(g2, Config.MENU_RECORDS_TIEMPO, records.getMejoresTiempos(), cxDer,
+        drawTable(g2, Config.MENU_RECORDS_TIME, records.getBestTimes(), cxRight,
                 new Color(180, 220, 255), true);
 
-        dibujarBoton(g2, botonVolver, Config.MENU_BOTON_VOLVER);
+        drawButton(g2, buttonBack, Config.MENU_BUTTON_BACK);
     }
 
     // Dibuja una tabla del ranking (hasta Config.RECORDS_TOP entradas) centrada en cx
-    private void dibujarTabla(Graphics2D g2, String titulo, List<Records.Entrada> entradas,
-                              int cx, Color colorTitulo, boolean esTiempo) {
-        g2.setFont(Fuente.get(Font.BOLD, 28));
-        g2.setColor(colorTitulo);
-        centrar(g2, titulo, cx, 200);
+    private void drawTable(Graphics2D g2, String title, List<Records.Entry> entries,
+                              int cx, Color colorTitle, boolean isTime) {
+        g2.setFont(GameFont.get(Font.BOLD, 28));
+        g2.setColor(colorTitle);
+        center(g2, title, cx, 200);
 
-        if (entradas.isEmpty()) {
-            g2.setFont(Fuente.get(Font.PLAIN, 22));
+        if (entries.isEmpty()) {
+            g2.setFont(GameFont.get(Font.PLAIN, 22));
             g2.setColor(new Color(160, 165, 175));
-            centrar(g2, Config.MENU_RECORDS_SIN_DATOS, cx, 262);
+            center(g2, Config.MENU_RECORDS_WITHOUT_DATA, cx, 262);
             return;
         }
 
         int y = 262;
-        int salto = 56;
-        int izquierda = cx - 240;   // borde izquierdo de la tabla
-        int derecha = cx + 240;     // borde derecho de la tabla
-        for (int i = 0; i < entradas.size(); i++) {
-            Records.Entrada e = entradas.get(i);
-            String valor = esTiempo ? Puntaje.formatear(e.getValor()) : String.valueOf(e.getValor());
-            String nombre = e.getNombre().isEmpty() ? Config.MENU_RECORDS_ANONIMO : e.getNombre();
+        int jump = 56;
+        int left = cx - 240;   // borde izquierdo de la tabla
+        int right = cx + 240;     // borde derecho de la tabla
+        for (int i = 0; i < entries.size(); i++) {
+            Records.Entry e = entries.get(i);
+            String value = isTime ? Score.format(e.getValue()) : String.valueOf(e.getValue());
+            String name = e.getName().isEmpty() ? Config.MENU_RECORDS_ANONYMOUS : e.getName();
 
-            g2.setFont(Fuente.get(Font.BOLD, 26));
-            g2.setColor(colorTitulo);
-            g2.drawString((i + 1) + ".", izquierda, y);
+            g2.setFont(GameFont.get(Font.BOLD, 26));
+            g2.setColor(colorTitle);
+            g2.drawString((i + 1) + ".", left, y);
 
-            g2.setFont(Fuente.get(Font.PLAIN, 24));
+            g2.setFont(GameFont.get(Font.PLAIN, 24));
             g2.setColor(Color.WHITE);
-            g2.drawString(nombre, izquierda + 50, y);
+            g2.drawString(name, left + 50, y);
 
-            g2.setFont(Fuente.get(Font.BOLD, 26));
+            g2.setFont(GameFont.get(Font.BOLD, 26));
             g2.setColor(new Color(230, 235, 245));
-            g2.drawString(valor, derecha - g2.getFontMetrics().stringWidth(valor), y);
+            g2.drawString(value, right - g2.getFontMetrics().stringWidth(value), y);
 
-            y += salto;
+            y += jump;
         }
     }
 
@@ -454,20 +454,20 @@ public class MenuPanel extends JPanel {
     // Ayudas de dibujo
     // ------------------------------------------------------------------
 
-    private void dibujarBoton(Graphics2D g2, Rectangle r, String texto) {
-        Ui.dibujarBoton(g2, r, texto, botonSprite, botonHoverSprite,
+    private void drawButton(Graphics2D g2, Rectangle r, String text) {
+        Ui.drawButton(g2, r, text, buttonSprite, buttonHoverSprite,
                 r.contains(mouseX, mouseY), 22);
     }
 
-    private void dibujarCaja(Graphics2D g2, Rectangle r) {
-        Ui.dibujarCaja(g2, r, panelSprite);
+    private void drawBox(Graphics2D g2, Rectangle r) {
+        Ui.drawBox(g2, r, panelSprite);
     }
 
-    private void dibujarEscalado(Graphics2D g2, BufferedImage img, int cx, int cy, int maxW, int maxH) {
-        Ui.dibujarEscalado(g2, img, cx, cy, maxW, maxH);
+    private void drawScaled(Graphics2D g2, BufferedImage img, int cx, int cy, int maxW, int maxH) {
+        Ui.drawScaled(g2, img, cx, cy, maxW, maxH);
     }
 
-    private void centrar(Graphics2D g2, String texto, int cx, int y) {
-        Ui.centrar(g2, texto, cx, y);
+    private void center(Graphics2D g2, String text, int cx, int y) {
+        Ui.center(g2, text, cx, y);
     }
 }

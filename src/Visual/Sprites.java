@@ -22,8 +22,8 @@ public final class Sprites {
     // ------------------------------------------------------------------
 
     // Carga una imagen del classpath. Devuelve null si no existe.
-    public static BufferedImage cargar(String ruta) {
-        try (InputStream in = Sprites.class.getResourceAsStream(ruta)) {
+    public static BufferedImage load(String path) {
+        try (InputStream in = Sprites.class.getResourceAsStream(path)) {
             if (in != null) {
                 return ImageIO.read(in);
             }

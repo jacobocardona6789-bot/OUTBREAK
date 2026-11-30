@@ -1,6 +1,6 @@
 package Visual;
 
-import Logica.Config;
+import Logic.Config;
 
 import javax.imageio.ImageIO;
 import java.awt.Graphics2D;
@@ -21,13 +21,13 @@ public class HealthBar {
     private final BufferedImage sprite = loadSprite();
 
     // Mapa de pixeles del sprite que son "interior" (donde va el relleno)
-    private boolean[] interior;
-    private int interiorMinX;
-    private int interiorMaxX;
+    private boolean[] inside;
+    private int insideMinX;
+    private int insideMaxX;
 
     public HealthBar() {
         if (sprite != null) {
-            buildInteriorMask();
+            buildInsideMask();
         }
     }
 
@@ -57,14 +57,14 @@ public class HealthBar {
         }
         double r = Math.min(1, ratio);
 
-        int span = interiorMaxX - interiorMinX + 1;
-        int fillX = interiorMinX + (int) Math.round(span * r);
+        int span = insideMaxX - insideMinX + 1;
+        int fillX = insideMinX + (int) Math.round(span * r);
         int color = Config.HEALTHBAR_FILL_COLOR.getRGB();
 
         int w = sprite.getWidth();
         for (int yy = 0; yy < sprite.getHeight(); yy++) {
-            for (int xx = interiorMinX; xx < fillX; xx++) {
-                if (interior[yy * w + xx]) {
+            for (int xx = insideMinX; xx < fillX; xx++) {
+                if (inside[yy * w + xx]) {
                     fill.setRGB(xx, yy, color);
                 }
             }
@@ -78,7 +78,7 @@ public class HealthBar {
 
     // Marca como "interior" los pixeles transparentes que NO dan al borde, es
     // decir, los que quedan encerrados por el marco y los separadores.
-    private void buildInteriorMask() {
+    private void buildInsideMask() {
         int w = sprite.getWidth();
         int h = sprite.getHeight();
 
@@ -105,29 +105,29 @@ public class HealthBar {
             markOutside(stack, outside, xx, yy + 1, w, h);
         }
 
-        interior = new boolean[w * h];
-        interiorMinX = Integer.MAX_VALUE;
-        interiorMaxX = -1;
+        inside = new boolean[w * h];
+        insideMinX = Integer.MAX_VALUE;
+        insideMaxX = -1;
 
         for (int yy = 0; yy < h; yy++) {
             for (int xx = 0; xx < w; xx++) {
                 int idx = yy * w + xx;
                 if (isTransparent(xx, yy) && !outside[idx]) {
-                    interior[idx] = true;
-                    if (xx < interiorMinX) {
-                        interiorMinX = xx;
+                    inside[idx] = true;
+                    if (xx < insideMinX) {
+                        insideMinX = xx;
                     }
-                    if (xx > interiorMaxX) {
-                        interiorMaxX = xx;
+                    if (xx > insideMaxX) {
+                        insideMaxX = xx;
                     }
                 }
             }
         }
 
         // Sin interior valido: evita valores raros
-        if (interiorMaxX < 0) {
-            interiorMinX = 0;
-            interiorMaxX = 0;
+        if (insideMaxX < 0) {
+            insideMinX = 0;
+            insideMaxX = 0;
         }
     }
 

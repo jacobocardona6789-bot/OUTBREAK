@@ -1,6 +1,6 @@
 package Visual;
 
-import Logica.Config;
+import Logic.Config;
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
@@ -27,12 +27,12 @@ public final class Ui {
     // ------------------------------------------------------------------
 
     // Dibuja un texto centrado horizontalmente en cx
-    public static void centrar(Graphics2D g2, String texto, int cx, int y) {
-        if (texto == null) {
+    public static void center(Graphics2D g2, String text, int cx, int y) {
+        if (text == null) {
             return;
         }
-        int w = g2.getFontMetrics().stringWidth(texto);
-        g2.drawString(texto, cx - w / 2, y);
+        int w = g2.getFontMetrics().stringWidth(text);
+        g2.drawString(text, cx - w / 2, y);
     }
 
     // ------------------------------------------------------------------
@@ -41,24 +41,24 @@ public final class Ui {
 
     // Dibuja un boton con sprite 9-slice y el texto centrado. Si no hay sprite,
     // usa un rectangulo redondeado de respaldo.
-    public static void dibujarBoton(Graphics2D g2, Rectangle r, String texto,
+    public static void drawButton(Graphics2D g2, Rectangle r, String text,
                                     BufferedImage sprite, BufferedImage hoverSprite,
-                                    boolean hover, int tamFuente) {
+                                    boolean hover, int sizeFont) {
         BufferedImage img = hover ? hoverSprite : sprite;
-        Sprites.dibujar9(g2, img, r.x, r.y, r.width, r.height, Config.UI_BOTON_BORDE);
+        Sprites.dibujar9(g2, img, r.x, r.y, r.width, r.height, Config.UI_BUTTON_EDGE);
         if (img == null) {
             g2.setColor(hover ? new Color(70, 78, 96) : new Color(44, 48, 58));
             g2.fillRoundRect(r.x, r.y, r.width, r.height, 12, 12);
         }
         g2.setColor(Color.WHITE);
-        g2.setFont(Fuente.get(Font.BOLD, tamFuente));
-        centrar(g2, texto, r.x + r.width / 2, r.y + r.height / 2 + 7);
+        g2.setFont(GameFont.get(Font.BOLD, sizeFont));
+        center(g2, text, r.x + r.width / 2, r.y + r.height / 2 + 7);
     }
 
     // Dibuja una caja con el sprite de panel (o un rectangulo redondeado)
-    public static void dibujarCaja(Graphics2D g2, Rectangle r, BufferedImage panelSprite) {
+    public static void drawBox(Graphics2D g2, Rectangle r, BufferedImage panelSprite) {
         if (panelSprite != null) {
-            Sprites.dibujar9(g2, panelSprite, r.x, r.y, r.width, r.height, Config.UI_PANEL_BORDE);
+            Sprites.dibujar9(g2, panelSprite, r.x, r.y, r.width, r.height, Config.UI_PANEL_EDGE);
         } else {
             g2.setColor(new Color(10, 12, 16, 235));
             g2.fillRoundRect(r.x, r.y, r.width, r.height, 12, 12);
@@ -73,15 +73,15 @@ public final class Ui {
     // ------------------------------------------------------------------
 
     // Dibuja una imagen centrada en (cx, cy) con el tamano indicado
-    public static void dibujarCentrado(Graphics2D g2, BufferedImage img, int cx, int cy, int tam) {
+    public static void drawCentered(Graphics2D g2, BufferedImage img, int cx, int cy, int size) {
         if (img == null) {
             return;
         }
-        g2.drawImage(img, cx - tam / 2, cy - tam / 2, tam, tam, null);
+        g2.drawImage(img, cx - size / 2, cy - size / 2, size, size, null);
     }
 
     // Dibuja una imagen centrada en (cx, cy) escalada para caber en maxW x maxH
-    public static void dibujarEscalado(Graphics2D g2, BufferedImage img, int cx, int cy,
+    public static void drawScaled(Graphics2D g2, BufferedImage img, int cx, int cy,
                                        int maxW, int maxH) {
         if (img == null) {
             return;

@@ -1,9 +1,9 @@
 package Visual;
 
-import Logica.Config;
-import Logica.Progreso;
-import Logica.Records;
-import Logica.ResultadoPartida;
+import Logic.Config;
+import Logic.Progress;
+import Logic.Records;
+import Logic.GameResult;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -13,17 +13,17 @@ import javax.swing.WindowConstants;
  * Ventana principal del juego.
  *
  * <p>Alterna entre el menu principal, el panel de juego y el arbol de
- * habilidades. El progreso ({@link Progreso}) y los records ({@link Records})
+ * habilidades. El progreso ({@link Progress}) y los records ({@link Records})
  * viven aqui, de modo que se conservan al morir y volver a empezar: los puntos,
  * las mejoras y los records no se pierden.</p>
  */
 public class GameFrame {
 
     private final JFrame frame;
-    private final Progreso progreso = new Progreso();
+    private final Progress progress = new Progress();
     private final Records records = new Records();
 
-    private String nombreJugador = Config.MENU_NOMBRE_DEFECTO;
+    private String namePlayer = Config.MENU_NAME_DEFAULT;
     private GamePanel gamePanel;
 
     public GameFrame() {
@@ -31,7 +31,7 @@ public class GameFrame {
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         frame.setResizable(false);
 
-        mostrarMenu();
+        showMenu();
 
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
@@ -42,45 +42,45 @@ public class GameFrame {
     // ------------------------------------------------------------------
 
     // Menu principal (presentacion + opciones + nombre del jugador)
-    public void mostrarMenu() {
-        detenerJuego();
+    public void showMenu() {
+        stopGame();
         MenuPanel menu = new MenuPanel(Config.SCREEN_WIDTH * Config.SCALE,
-                Config.SCREEN_HEIGHT * Config.SCALE, records, this::iniciarPartida);
-        mostrar(menu);
+                Config.SCREEN_HEIGHT * Config.SCALE, records, this::startMatch);
+        show(menu);
     }
 
     // Empieza una partida con el nombre indicado
-    public void iniciarPartida(String nombre) {
-        if (nombre != null && !nombre.isBlank()) {
-            nombreJugador = nombre.trim();
+    public void startMatch(String name) {
+        if (name != null && !name.isBlank()) {
+            namePlayer = name.trim();
         }
-        mostrarJuego();
+        showGame();
     }
 
     // Muestra (o reinicia) la partida desde la ronda 1
-    public void mostrarJuego() {
-        detenerJuego();
+    public void showGame() {
+        stopGame();
         gamePanel = new GamePanel(Config.SCREEN_WIDTH, Config.SCREEN_HEIGHT, Config.SCALE,
-                progreso, this::alMorir, nombreJugador, records);
-        mostrar(gamePanel);
+                progress, this::onDeath, namePlayer, records);
+        show(gamePanel);
     }
 
     // Al morir se abre el arbol de habilidades
-    private void alMorir() {
-        ResultadoPartida resultado = gamePanel != null ? gamePanel.resultado() : null;
-        detenerJuego();
-        ArbolHabilidadesPanel arbol = new ArbolHabilidadesPanel(
+    private void onDeath() {
+        GameResult result = gamePanel != null ? gamePanel.result() : null;
+        stopGame();
+        SkillTreePanel tree = new SkillTreePanel(
                 Config.SCREEN_WIDTH * Config.SCALE, Config.SCREEN_HEIGHT * Config.SCALE,
-                progreso, this::mostrarJuego, () -> mostrarGameOver(resultado));
-        mostrar(arbol);
+                progress, this::showGame, () -> showGameOver(result));
+        show(tree);
     }
 
     // Pantalla de fin de partida: muestra el puntaje y el tiempo y deja volver al menu
-    private void mostrarGameOver(ResultadoPartida resultado) {
-        detenerJuego();
-        GameOverPanel fin = new GameOverPanel(Config.SCREEN_WIDTH * Config.SCALE,
-                Config.SCREEN_HEIGHT * Config.SCALE, resultado, this::mostrarMenu);
-        mostrar(fin);
+    private void showGameOver(GameResult result) {
+        stopGame();
+        GameOverPanel end = new GameOverPanel(Config.SCREEN_WIDTH * Config.SCALE,
+                Config.SCREEN_HEIGHT * Config.SCALE, result, this::showMenu);
+        show(end);
     }
 
     // ------------------------------------------------------------------
@@ -88,14 +88,14 @@ public class GameFrame {
     // ------------------------------------------------------------------
 
     // Para los hilos del juego antes de cambiar de panel
-    private void detenerJuego() {
+    private void stopGame() {
         if (gamePanel != null) {
             gamePanel.stopGameThread();
             gamePanel = null;
         }
     }
 
-    private void mostrar(JPanel panel) {
+    private void show(JPanel panel) {
         frame.setContentPane(panel);
         frame.pack();
         frame.setLocationRelativeTo(null);
