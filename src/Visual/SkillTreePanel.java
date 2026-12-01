@@ -44,10 +44,10 @@ public class SkillTreePanel extends JPanel {
     private static final Color[] COLOR_BRANCH = {
             new Color(170, 170, 170),   // CENTRO
             new Color(205, 70, 70),     // ATAQUE
-            new Color(75, 125, 220),    // DEFENSA
-            new Color(85, 190, 95),     // MOVILIDAD
-            new Color(220, 190, 60),    // ECONOMIA
-            new Color(170, 95, 210)     // UTILIDAD
+            new Color(131, 21, 21),    // DEFENSA
+            new Color(255, 100, 100),     // MOVILIDAD
+            new Color(186, 74, 74),    // ECONOMIA
+            new Color(213, 114, 114)     // UTILIDAD
     };
 
     private final int width;
@@ -277,7 +277,7 @@ public class SkillTreePanel extends JPanel {
                     continue;
                 }
                 boolean active = progress.has(req);
-                g2.setColor(active ? new Color(150, 190, 150) : new Color(70, 74, 84));
+                g2.setColor(active ? new Color(255, 0, 0) : new Color(70, 74, 84));
                 g2.drawLine(sx(n), sy(n), sx(r), sy(r));
             }
         }
@@ -351,7 +351,7 @@ public class SkillTreePanel extends JPanel {
         drawCentered(g2, "ARBOL DE HABILIDADES", width / 2, 46);
 
         g2.setFont(GameFont.get(Font.BOLD, 20));
-        g2.setColor(new Color(255, 230, 120));
+        g2.setColor(new Color(255, 120, 120));
         drawCentered(g2, "Puntos: " + progress.getPoints(), width / 2, 78);
     }
 
@@ -370,14 +370,14 @@ public class SkillTreePanel extends JPanel {
         Color colorState;
         if (progress.has(n.id)) {
             state = "Desbloqueado";
-            colorState = new Color(140, 220, 140);
+            colorState = new Color(221, 0, 255);
         } else if (progress.canBuy(n.id)) {
             state = "Comprar (" + n.cost + " pts)";
-            colorState = new Color(255, 220, 110);
+            colorState = new Color(255, 35, 167);
         } else {
             boolean requirements = progress.requirementsMet(n.id);
             state = requirements ? "Faltan puntos (" + n.cost + " pts)" : "Requiere: " + requirementsName(n);
-            colorState = new Color(230, 130, 130);
+            colorState = new Color(255, 0, 0);
         }
 
         String[] lines = {
