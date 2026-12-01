@@ -6,19 +6,17 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Registra el estado del teclado.
+ * Registra el estado del teclado
  *
- * <p>{@link #isDown} indica si una tecla esta pulsada ahora mismo y
- * {@link #wasPressed} si se pulso desde la ultima vez que se limpiaron.</p>
+ * keypressed indica si una tecla esta pulsada ahora mismo y
+ * waspressed si se pulso desde la ultima vez que se limpiaron
  */
 public class KeyHandler extends KeyAdapter {
 
     private final Set<Integer> down = new HashSet<>();
     private final Set<Integer> pressed = new HashSet<>();
 
-    // ------------------------------------------------------------------
     // Eventos del teclado
-    // ------------------------------------------------------------------
 
     @Override
     public synchronized void keyPressed(KeyEvent e) {
@@ -34,9 +32,7 @@ public class KeyHandler extends KeyAdapter {
         down.remove(e.getKeyCode());
     }
 
-    // ------------------------------------------------------------------
     // Consultas
-    // ------------------------------------------------------------------
 
     // Devuelve true si cualquiera de las teclas indicadas esta pulsada
     public synchronized boolean isDown(int... codes) {

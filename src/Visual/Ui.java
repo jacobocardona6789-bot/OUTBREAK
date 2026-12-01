@@ -11,20 +11,14 @@ import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
 /**
- * Ayudas de dibujo compartidas por los paneles (menu, arbol, game over y juego).
- *
- * <p>Concentra el dibujo repetido de textos centrados, botones con sprite,
- * cajas de panel y sprites escalados, de modo que cada pantalla solo se ocupe de
- * su propio contenido.</p>
+ * Ayudas de dibujo compartidas por los paneles
  */
 public final class Ui {
 
     private Ui() {
     }
 
-    // ------------------------------------------------------------------
     // Textos
-    // ------------------------------------------------------------------
 
     // Dibuja un texto centrado horizontalmente en cx
     public static void center(Graphics2D g2, String text, int cx, int y) {
@@ -35,12 +29,9 @@ public final class Ui {
         g2.drawString(text, cx - w / 2, y);
     }
 
-    // ------------------------------------------------------------------
     // Botones y cajas
-    // ------------------------------------------------------------------
 
-    // Dibuja un boton con sprite 9-slice y el texto centrado. Si no hay sprite,
-    // usa un rectangulo redondeado de respaldo.
+    // Dibuja un boton con sprite 9-slice y el texto centrado
     public static void drawButton(Graphics2D g2, Rectangle r, String text,
                                     BufferedImage sprite, BufferedImage hoverSprite,
                                     boolean hover, int sizeFont) {
@@ -55,7 +46,7 @@ public final class Ui {
         center(g2, text, r.x + r.width / 2, r.y + r.height / 2 + 7);
     }
 
-    // Dibuja una caja con el sprite de panel (o un rectangulo redondeado)
+    // Dibuja una caja con el sprite de panel
     public static void drawBox(Graphics2D g2, Rectangle r, BufferedImage panelSprite) {
         if (panelSprite != null) {
             Sprites.dibujar9(g2, panelSprite, r.x, r.y, r.width, r.height, Config.UI_PANEL_EDGE);
@@ -68,11 +59,9 @@ public final class Ui {
         g2.drawRoundRect(r.x, r.y, r.width, r.height, 12, 12);
     }
 
-    // ------------------------------------------------------------------
     // Imagenes
-    // ------------------------------------------------------------------
 
-    // Dibuja una imagen centrada en (cx, cy) con el tamano indicado
+    // Dibuja una imagen centrada
     public static void drawCentered(Graphics2D g2, BufferedImage img, int cx, int cy, int size) {
         if (img == null) {
             return;
@@ -80,7 +69,7 @@ public final class Ui {
         g2.drawImage(img, cx - size / 2, cy - size / 2, size, size, null);
     }
 
-    // Dibuja una imagen centrada en (cx, cy) escalada para caber en maxW x maxH
+    // Dibuja una imagen centrada
     public static void drawScaled(Graphics2D g2, BufferedImage img, int cx, int cy,
                                        int maxW, int maxH) {
         if (img == null) {

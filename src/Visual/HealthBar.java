@@ -10,17 +10,13 @@ import java.io.InputStream;
 import java.util.ArrayDeque;
 
 /**
- * Barra de vida dibujada sobre el juego (HUD).
- *
- * <p>Usa un sprite que trae el marco, los separadores y el corazon (ver
- * {@link Config#HEALTHBAR_SPRITE}). El relleno se calcula a partir de la vida
- * actual y se pinta solo en el interior del marco, respetando su forma.</p>
+ * Barra de vida
  */
 public class HealthBar {
 
     private final BufferedImage sprite = loadSprite();
 
-    // Mapa de pixeles del sprite que son "interior" (donde va el relleno)
+    // Mapa de pixeles del sprite
     private boolean[] inside;
     private int insideMinX;
     private int insideMaxX;
@@ -31,11 +27,9 @@ public class HealthBar {
         }
     }
 
-    // ------------------------------------------------------------------
     // Dibujo
-    // ------------------------------------------------------------------
 
-    // Dibuja la barra en coordenadas de pantalla. ratio: vida actual (0..1)
+    // Dibuja la barra en coordenadas de pantalla
     public void draw(Graphics2D g2, double ratio, int x, int y, double scale) {
         if (sprite == null) {
             return;
@@ -72,12 +66,8 @@ public class HealthBar {
         return fill;
     }
 
-    // ------------------------------------------------------------------
     // Mascara del interior
-    // ------------------------------------------------------------------
 
-    // Marca como "interior" los pixeles transparentes que NO dan al borde, es
-    // decir, los que quedan encerrados por el marco y los separadores.
     private void buildInsideMask() {
         int w = sprite.getWidth();
         int h = sprite.getHeight();
@@ -124,14 +114,14 @@ public class HealthBar {
             }
         }
 
-        // Sin interior valido: evita valores raros
+        // Sin interior valido evita valores raros
         if (insideMaxX < 0) {
             insideMinX = 0;
             insideMaxX = 0;
         }
     }
 
-    // Marca (si procede) un pixel transparente como "exterior" y lo apila
+    // Marca un pixel transparente como "exterior" y lo apila
     private void markOutside(ArrayDeque<Integer> stack, boolean[] outside, int xx, int yy, int w, int h) {
         if (xx < 0 || yy < 0 || xx >= w || yy >= h) {
             return;
@@ -148,9 +138,7 @@ public class HealthBar {
         return ((sprite.getRGB(xx, yy) >>> 24) & 0xFF) == 0;
     }
 
-    // ------------------------------------------------------------------
     // Recursos
-    // ------------------------------------------------------------------
 
     private static BufferedImage loadSprite() {
         try (InputStream in = HealthBar.class.getResourceAsStream(Config.HEALTHBAR_SPRITE)) {

@@ -4,18 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Definicion del arbol de habilidades: nodos, costos, requisitos y posicion en
- * el diagrama. Los datos reproducen el diseno del Excel del proyecto.
- *
- * <p>Estructura: un Centro y 5 ramas (Ataque, Defensa, Movilidad, Economia y
- * Utilidad), cada una con 5 nodos: nivel 1, nivel 2, dos opciones de nivel 3
- * (3a y 3b) y un nodo Especial.</p>
+ * Definicion del arbol de habilidades
  */
 public final class Skills {
 
-    // ------------------------------------------------------------------
+
     // Datos del arbol
-    // ------------------------------------------------------------------
+
 
     public enum Branch { CENTER, ATTACK, DEFENSE, MOBILITY, ECONOMY, UTILITY }
 
@@ -98,9 +93,7 @@ public final class Skills {
                         "Colocas una torreta cada 3 rondas"});
     }
 
-    // ------------------------------------------------------------------
-    // Construccion
-    // ------------------------------------------------------------------
+    // ------------------------------------------------------------------    // Construccion
 
     // Agrega una rama completa: niveles 1, 2, 3a, 3b y Especial
     private static void addBranch(Branch branch, int idBase, double angle,

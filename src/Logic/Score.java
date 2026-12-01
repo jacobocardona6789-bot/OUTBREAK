@@ -3,12 +3,7 @@ package Logic;
 import javax.swing.Timer;
 
 /**
- * Puntaje de una partida: el marcador que solo sirve para batir records (a
- * diferencia de los puntos de {@link Progress}, que se gastan en la tienda y el
- * arbol) y el tiempo jugado.
- *
- * <p>El tiempo se cuenta con un {@link javax.swing.Timer} que se dispara una vez
- * por segundo mientras la partida esta activa.</p>
+ * Puntaje de una partida
  */
 public class Score {
 
@@ -21,9 +16,8 @@ public class Score {
         timer.setCoalesce(true);
     }
 
-    // ------------------------------------------------------------------
+
     // Ciclo de partida
-    // ------------------------------------------------------------------
 
     // Empieza una partida nueva: marcador y tiempo a cero, y arranca el reloj
     public void start() {
@@ -58,7 +52,7 @@ public class Score {
         return timer.isRunning();
     }
 
-    // Tiempo jugado en formato mm:ss (o h:mm:ss si pasa de una hora)
+    // Tiempo jugado
     public String getFormattedTime() {
         return format(seconds);
     }

@@ -51,14 +51,7 @@ import java.util.Random;
 
 /**
  * Panel del juego.
- *
- * <p>El bucle se reparte en dos hilos (logica y dibujo) que comparten el estado
- * protegido por {@link #stateLock}. El hilo de logica produce un frame y espera
- * a que el de dibujo lo consuma, de modo que no hay frames duplicados ni saltados.</p>
- *
- * <p>Gestiona las oleadas por rondas, los puntos globales ({@link Progress}), la
- * tienda (helicoptero), los aliados (perro, torreta, minas) y avisa al morir a
- * traves de {@link #onDeath} para que se abra el arbol de habilidades.</p>
+
  */
 public class GamePanel extends JPanel {
 
@@ -109,7 +102,7 @@ public class GamePanel extends JPanel {
 
     private final HealthBar healthBar = new HealthBar();
 
-    // Tienda del helicoptero (logica y dibujo)
+    // Tienda del helicoptero
     private final Shop shop;
 
     private final Random random = new Random();
@@ -123,7 +116,7 @@ public class GamePanel extends JPanel {
     private boolean minibossPending;  // true hasta que sale el miniboss de la ronda
     private boolean minibossSpawned;
 
-    // --- Descanso entre rondas (tiempo de gracia) ---
+    // --- Descanso entre rondas ---
     private boolean inRest;         // true entre rondas: sin zombies, con tienda
     private long restEnd;           // momento (ms) en el que empieza la siguiente ronda
 
@@ -169,7 +162,7 @@ public class GamePanel extends JPanel {
         this.name = (name == null || name.isBlank()) ? Config.MENU_NAME_DEFAULT : name.trim();
         this.records = records;
 
-        // Al empezar una partida nueva se pierde el armamento (se vuelve a la Pistola).
+        // Al empezar una partida nueva se pierde el armamento.
         // Los puntos y las habilidades del arbol se conservan entre partidas.
         progress.resetWeapons();
 
@@ -200,11 +193,9 @@ public class GamePanel extends JPanel {
         startRest();
     }
 
-    // ------------------------------------------------------------------
     // Oleadas
-    // ------------------------------------------------------------------
 
-    // Lanza la ronda actual: programa los zombies y el miniboss si toca
+    // Lanza la ronda actual programa los zombies y el miniboss si toca
     private void startRound() {
         inRest = false;
         byAppear = Waves.totalZombies(round);
@@ -212,17 +203,16 @@ public class GamePanel extends JPanel {
         minibossSpawned = false;
         nextSpawnTime = System.currentTimeMillis();
 
-        // Musica de la ronda (5 pistas normales, 3 de miniboss, rotando por ronda)
+        // Musica de la ronda
         Music.play(Music.hintForRound(round, minibossPending));
 
-        // Coloca una torreta cada cierto numero de rondas (nodo "Torreta")
+        // Coloca una torreta cada cierto numero de rondas
         if (progress.turret() && round % Config.TURRET_EVERY_ROUNDS == 0) {
             placeTurret();
         }
     }
 
-    // Tiempo de gracia entre rondas: no salen zombies y aparece el helicoptero
-    // de la tienda junto al jugador (aterrizando desde la camara).
+    // Tiempo de descanso
     private void startRest() {
         inRest = true;
         restEnd = System.currentTimeMillis() + Config.ROUND_GRACE_MS;
@@ -249,9 +239,7 @@ public class GamePanel extends JPanel {
         turrets.add(new Turret(gx - Config.TURRET_SIZE / 2.0, gy - Config.TURRET_SIZE / 2.0));
     }
 
-    // Elige el tipo de zombie segun los pesos y la ronda minima definidos en
-    // Config (ZOMBIE_SPAWN_PESO / ZOMBIE_SPAWN_RONDA_MIN). Los pesos son
-    // relativos, asi que no tienen que sumar 1.
+    // Elige el tipo de zombie
     private ZombieType chooseType() {
         double total = 0;
         for (int i = 0; i < ZombieType.SPAWN_TYPES; i++) {
@@ -276,7 +264,7 @@ public class GamePanel extends JPanel {
         return ZombieType.normal();
     }
 
-    // Tipo de zombie que invoca el Rey (normal, rapido o pesado al azar)
+    // Tipo de zombie que invoca el Rey
     private ZombieType chooseSummonedType() {
         double t = random.nextDouble();
         if (t < 0.5) {
@@ -311,9 +299,7 @@ public class GamePanel extends JPanel {
         return new double[]{px + Math.cos(angle) * dist, py + Math.sin(angle) * dist};
     }
 
-    // ------------------------------------------------------------------
-    // Bucle principal (dos hilos)
-    // ------------------------------------------------------------------
+    // Bucle principal
 
     public void startGameThread() {
         running = true;
@@ -364,8 +350,6 @@ public class GamePanel extends JPanel {
                     }
                 }
 
-                // El tiempo acumulado ya se ha acotado arriba (MAX_DELTA), de modo
-                // que al cerrar la tienda no se disparan muchos updates de golpe.
                 delta--;
             }
 
@@ -407,13 +391,11 @@ public class GamePanel extends JPanel {
         }
     }
 
-    // ------------------------------------------------------------------
     // Logica
-    // ------------------------------------------------------------------
 
     private void update() {
         try {
-            // Con la tienda abierta el mundo se pausa; solo se atiende la tienda
+            // Con la tienda abierta el mundo se pausa
             if (shopOpen) {
                 if (!shop.update(input)) {
                     shopOpen = false;
@@ -421,15 +403,14 @@ public class GamePanel extends JPanel {
                 return;
             }
 
-            // Con el tiempo detenido el mundo (zombies, proyectiles, peligros y
-            // oleadas) se congela, pero el jugador sigue moviendose y disparando.
+            // Con el tiempo detenido el mundo se congela, pero el jugador sigue moviendose y disparando.
             boolean frozen = timeStopped();
 
-            // Resuelve el agarre (inmoviliza al jugador) antes de moverlo
+            // Resuelve el agarre antes de moverlo
             updateGrab(frozen);
             player.update(input);
 
-            // Colocar mina (nodo "Minas", tecla F)
+            // Colocar mina
             if (input.wasPressed(Config.KEY_MINE) && player.getMines() > 0 && player.useMine()) {
                 mines.add(new Mine(player.getMiddlex() - Config.MINE_SIZE / 2.0,
                         -player.getMiddley() - Config.MINE_SIZE / 2.0));
@@ -448,7 +429,7 @@ public class GamePanel extends JPanel {
                     }
                 }
 
-                // El Rey pide refuerzos (spawnea zombies nuevos en el mundo)
+                // El Rey pide refuerzos
                 applySummons();
 
                 if (dog != null) {
@@ -474,15 +455,13 @@ public class GamePanel extends JPanel {
             handleCombat(frozen);
 
             if (!frozen) {
-                // Charcas de escupitajo: se actualizan y se retiran al agotarse
+                // Charcas de escupitajo
                 for (Puddle c : puddles) {
                     c.update();
                 }
                 puddles.removeIf(c -> !c.isActive());
 
-                // Descanso entre rondas: cuando esta a punto de acabar, el helicoptero
-                // despega (la animacion de aparecer, al reves) y la ronda empieza
-                // cuando ya se ha ido del todo.
+                // Descanso entre rondas
                 if (inRest) {
                     long remaining = restEnd - System.currentTimeMillis();
                     if (!heli.isLeaving() && !heli.isOutside()
@@ -497,8 +476,7 @@ public class GamePanel extends JPanel {
                     updateWaves();
                 }
 
-                // Abrir la tienda solo durante el descanso, cerca del helicoptero y
-                // una vez que ya ha aterrizado
+                // Abrir la tienda solo durante el descanso
                 if (inRest && heli.isLanded()) {
                     double d = heli.distanceTo(player.getMiddlex(), -player.getMiddley());
                     if (d <= Config.HELI_INTERACT_RADIUS && input.wasPressed(Config.KEY_INTERACT)) {
@@ -522,13 +500,11 @@ public class GamePanel extends JPanel {
                 registerRecord();
             }
         } finally {
-            // La deteccion de pulsacion es por borde: se limpia cada frame
             input.clearPressed();
         }
     }
 
-    // Reproduce de vez en cuando el gruÃ±ido de un zombie al azar (cada tipo
-    // tiene su propio sonido ambiente)
+    // Reproduce de vez en cuando el gruñido de un zombie al azar
     private void updateZombieSounds() {
         if (enemies.isEmpty()) {
             return;
@@ -549,7 +525,7 @@ public class GamePanel extends JPanel {
     }
 
     // Reproduce el rotor del helicoptero de vez en cuando mientras esta
-    // aterrizado (durante el descanso)
+    // aterrizado
     private void updateHelicopterSound() {
         if (!inRest || !heli.isLanded()) {
             return;
@@ -562,7 +538,7 @@ public class GamePanel extends JPanel {
         nextHeliSoundTime = now + Config.HELI_SOUND_INTERVAL_MS;
     }
 
-    // Avanza el sistema de oleadas: aparecen zombies y se detecta el fin de ronda
+    // Avanza el sistema de oleadas
     private void updateWaves() {
         long now = System.currentTimeMillis();
 
@@ -578,8 +554,8 @@ public class GamePanel extends JPanel {
             minibossPending = false;
         }
 
-        // Ronda superada: no queda nada por salir y no hay enemigos vivos.
-        // Se premia la ronda y empieza el descanso (con tienda) antes de la siguiente.
+        // Ronda superada
+        // Se premia la ronda y empieza el descansoantes de la siguiente.
         if (byAppear == 0 && !minibossPending && enemies.isEmpty()) {
             winPoints((int) Math.round(Config.ROUND_BONUS_POINTS * progress.roundBonusMultiplier()));
             round++;
@@ -588,21 +564,20 @@ public class GamePanel extends JPanel {
     }
 
     // Suma puntos aplicando los multiplicadores de las habilidades. El puntaje
-    // del record crece con lo mismo que se gana (aunque los puntos luego se
-    // gasten en la tienda o en el arbol).
+    // del record crece con lo mismo que se gana
     private void addPoints(int base) {
         double mult = progress.pointsMultiplier() * progress.latePointsMultiplier(round);
         winPoints((int) Math.round(base * mult));
     }
 
-    // Suma a la vez a los puntos (moneda) y al puntaje del record
+    // Suma a la vez a los puntos y al puntaje del record
     private void winPoints(int amount) {
         progress.addPoints(amount);
         score.add(amount);
     }
 
     // Al morir se detiene el cronometro y se guardan el puntaje y el tiempo de
-    // esta partida como posibles records (solo el mejor se conserva).
+    // esta partida como posibles records
     private void registerRecord() {
         if (recordRegistered) {
             return;
@@ -615,18 +590,17 @@ public class GamePanel extends JPanel {
         }
     }
 
-    // Copia del resultado de la partida (para la pantalla de fin de partida)
+    // Copia del resultado de la partida
     public GameResult result() {
         return new GameResult(name, score.getScore(), score.getSeconds(),
                 newScoreRecord, newTimeRecord);
     }
 
-    // ------------------------------------------------------------------
-    // Agarre del zombie agarrador
-    // ------------------------------------------------------------------
 
-    // Inmoviliza al jugador mientras un zombie lo agarra y exige alternar A/D
-    // para zafarse antes de que se agote el tiempo.
+    // Agarre del zombie agarrador
+
+
+    // Inmoviliza al jugador
     private void updateGrab() {
         updateGrab(false);
     }
@@ -647,7 +621,7 @@ public class GamePanel extends JPanel {
         grabber.setPosition(player.getMiddlex() - grabber.getW() / 2.0,
                 -player.getMiddley() - grabber.getH() / 2.0);
 
-        // Alternar A y D: solo cuenta al cambiar de tecla
+        // Alternar A y D
         boolean pulseA = input.wasPressed(Config.KEY_ROTATE_LEFT);
         boolean pulseD = input.wasPressed(Config.KEY_ROTATE_RIGHT);
         if (pulseA && grabLastKey != Config.KEY_ROTATE_LEFT) {
@@ -684,7 +658,7 @@ public class GamePanel extends JPanel {
         SoundPlayer.play(Config.SOUND_ZOMBIE_GRAB);
     }
 
-    // fallo = true si el jugador no logro zafarse a tiempo (recibe dano)
+    // i el jugador no logro zafarse a tiempo recibe daño
     private void release(boolean failure) {
         if (grabber != null) {
             grabber.endGrab();
@@ -698,15 +672,12 @@ public class GamePanel extends JPanel {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Invocaciones del Rey
-    // ------------------------------------------------------------------
 
-    // Anade los refuerzos que hayan pedido los enemigos (el Rey y el rugido del
-    // Bruto), hasta el maximo de invocados vivos.
+    // Invocaciones del Rey
+
+    // Anade los refuerzos que hayan pedido los enemigos
     private void applySummons() {
-        // Primero se recogen las peticiones: no se puede modificar la lista de
-        // enemigos mientras se recorre.
+
         List<Enemy> requests = new ArrayList<>();
         List<Integer> amounts = new ArrayList<>();
         for (Enemy e : enemies) {
@@ -733,18 +704,18 @@ public class GamePanel extends JPanel {
         }
     }
 
-    // Resuelve colisiones: balas, proyectiles enemigos y contacto con el jugador
+    // Resuelve colisiones
     private void handleCombat() {
         handleCombat(false);
     }
 
-    // congelado = true durante el tiempo detenido: los peligros y el contacto de
+    // durante el tiempo detenido los peligros y el contacto de
     // los zombies no hacen dano, pero las balas siguen matando enemigos.
     private void handleCombat(boolean frozen) {
         double pxLeft = player.getMiddlex() - player.getW() / 2.0;
         double pyTop = -player.getMiddley() - player.getH() / 2.0;
 
-        // Balas del jugador contra enemigos (con perforacion)
+        // Balas del jugador contra enemigos
         for (Bullet b : player.getBullets()) {
             if (!b.isActive()) {
                 continue;
@@ -764,7 +735,7 @@ public class GamePanel extends JPanel {
         }
 
         if (!frozen) {
-            // Proyectiles enemigos contra el jugador; al caer pueden dejar charca
+            // Proyectiles enemigos contra el jugador
             for (Enemy e : enemies) {
                 for (Projectile p : e.getProjectiles()) {
                     if (p.isActive()
@@ -781,14 +752,14 @@ public class GamePanel extends JPanel {
                 }
             }
 
-            // Charcas: dano por tiempo mientras el jugador las pisa
+            // Charcas
             for (Puddle c : puddles) {
                 if (Geometry.overlaps(c.getX(), c.getY(), c.getW(), c.getH(), pxLeft, pyTop, player.getW(), player.getH())) {
                     player.damage(c.getDamage());
                 }
             }
 
-            // Nubes de acido: dano leve y ralentizacion mientras el jugador las pisa
+            // Nubes de acido
             for (Enemy e : enemies) {
                 for (AcidCloud n : e.getClouds()) {
                     if (Geometry.overlaps(n.getX(), n.getY(), n.getW(), n.getH(), pxLeft, pyTop, player.getW(), player.getH())) {
@@ -798,7 +769,7 @@ public class GamePanel extends JPanel {
                 }
             }
 
-            // Contacto de los enemigos con el jugador (el agarrador lo agarra)
+            // Contacto de los enemigos con el jugador
             for (Enemy e : enemies) {
                 if (!e.isAlive()) {
                     continue;
@@ -807,7 +778,7 @@ public class GamePanel extends JPanel {
                     continue;
                 }
                 if (e == grabber) {
-                    continue;   // ya lo tiene agarrado; el agarre se resuelve aparte
+                    continue;   // ya lo tiene agarrado
                 }
                 if (e.canGrab() && grabber == null && !player.isShieldActive()
                         && System.currentTimeMillis() >= grabImmunityUntil) {
@@ -816,7 +787,6 @@ public class GamePanel extends JPanel {
                 }
                 player.damage(e.getContactDamage());
                 if (e.slows()) {
-                    // Factor 0.5 por defecto; la habilidad "Pies ligeros" lo reduce
                     player.slow(1.0 - 0.5 * progress.reductionBraking(), Config.ZOMBIE_TANK_SLOW_MS);
                 }
             }
@@ -838,9 +808,8 @@ public class GamePanel extends JPanel {
         enemies.removeIf(e -> !e.isAlive());
     }
 
-    // ------------------------------------------------------------------
-    // Colisiones con el mundo (bordes del mapa y helicoptero)
-    // ------------------------------------------------------------------
+
+    // Colisiones con el mundo
 
     // Mantiene al jugador y a los zombies dentro del mapa y evita que
     // atraviesen el helicoptero mientras esta aterrizado.
@@ -848,8 +817,6 @@ public class GamePanel extends JPanel {
         applyWorldCollisions(true);
     }
 
-    // moverEnemigos = false durante el tiempo detenido: solo se corrige al
-    // jugador, los zombies se quedan congelados en su sitio.
     private void applyWorldCollisions(boolean moveEnemies) {
         limitToMap(moveEnemies);
 
@@ -880,9 +847,7 @@ public class GamePanel extends JPanel {
         }
     }
 
-    // Recorta al jugador y a los zombies al rectangulo del mapa (el fondo se
-    // dibuja centrado en el origen). Solo se corrige el eje que se sale, para no
-    // perder la posicion subpixel al deslizarse por un borde.
+
     private void limitToMap() {
         limitToMap(true);
     }
@@ -898,7 +863,7 @@ public class GamePanel extends JPanel {
         double minY = -halfH + Config.MAP_MARGIN;
         double maxY = halfH - Config.MAP_MARGIN;
 
-        // Jugador (centro en coordenadas del mundo)
+        // Jugador
         double playerX = player.getMiddlex();
         double playerY = -player.getMiddley();
         double newX = Geometry.clamp(playerX, minX + player.getW() / 2.0, maxX - player.getW() / 2.0);
@@ -907,7 +872,7 @@ public class GamePanel extends JPanel {
             player.move(newX - playerX, newY - playerY);
         }
 
-        // Zombies (x, y = esquina superior-izquierda en coordenadas del mundo)
+        // Zombies
         if (moveEnemies) {
             for (Enemy e : enemies) {
                 double ex = Geometry.clamp(e.getX(), minX, maxX - e.getW());
@@ -919,9 +884,8 @@ public class GamePanel extends JPanel {
         }
     }
 
-    // ------------------------------------------------------------------
     // Powerups
-    // ------------------------------------------------------------------
+
 
     // true mientras el mundo esta congelado por el powerup de tiempo
     private boolean timeStopped() {
@@ -949,7 +913,7 @@ public class GamePanel extends JPanel {
         }
     }
 
-    // Aplica el efecto del powerup recogido (tiempo, escudo o dano x1.5)
+    // Aplica el efecto del powerup recogido
     private void applyPowerUp(PowerUp p) {
         long now = System.currentTimeMillis();
         switch (p.getType()) {
@@ -971,9 +935,7 @@ public class GamePanel extends JPanel {
         SoundPlayer.play(Config.SOUND_POWERUP);
     }
 
-    // ------------------------------------------------------------------
     // Fin de las rondas principales
-    // ------------------------------------------------------------------
 
     // Avisa una sola vez al vencer al boss de la ultima ronda principal
     private void checkMainRoundsEnd(Enemy e) {
@@ -985,18 +947,16 @@ public class GamePanel extends JPanel {
         SoundPlayer.play(Config.SOUND_INFINITE);
     }
 
-    // ------------------------------------------------------------------
-    // Tienda
-    // ------------------------------------------------------------------
 
-    // Compra un suministro de la tienda (la logica vive en {@link Shop}).
+    // Tienda
+
+    // Compra un suministro de la tienda
     private void buy(int option) {
         shop.buy(option);
     }
 
-    // ------------------------------------------------------------------
     // Dibujo
-    // ------------------------------------------------------------------
+
 
     private void render() {
         // Consigue el g2d del bufferedImage
@@ -1006,10 +966,10 @@ public class GamePanel extends JPanel {
         g2.setColor(new Color(111, 151, 150, 255));
         g2.fillRect(0, 0, screenW, screenH);
 
-        // Guarda la transformacion base para volver a ella al dibujar el HUD
+        // Guarda la transformacion base para volver a ella
         AffineTransform base = g2.getTransform();
 
-        // Camara: centrada en el jugador (coordenadas del mundo)
+        // Camara centrada en el jugador
         g2.translate(-player.getMiddlex() + screenW / 2, player.getMiddley() + screenH / 2);
 
         // Fondo anclado al mundo: se mueve junto a la camara
@@ -1025,17 +985,17 @@ public class GamePanel extends JPanel {
         for (Turret t : turrets) {
             t.draw(g2);
         }
-        // Charcas de escupitajo (peligro en el suelo)
+        // Charcas
         for (Puddle c : puddles) {
             c.draw(g2);
         }
-        // Nubes de acido (peligro en el suelo)
+        // Nubes de acido
         for (Enemy e : enemies) {
             for (AcidCloud n : e.getClouds()) {
                 n.draw(g2);
             }
         }
-        // El helicoptero solo esta presente durante el descanso entre rondas
+        // helicoptero
         if (inRest) {
             heli.draw(g2);
         }
@@ -1049,7 +1009,7 @@ public class GamePanel extends JPanel {
             }
         }
 
-        // Powerups que han soltado los zombies (por encima del suelo)
+        // Powerups
         for (PowerUp p : powerUps) {
             p.draw(g2);
         }
@@ -1064,7 +1024,7 @@ public class GamePanel extends JPanel {
 
         player.draw(g2);
 
-        // Vuelve al espacio de pantalla: vision, HUD y tienda
+        // Vuelve al espacio de pantalla
         g2.setTransform(base);
 
         drawVision(g2);
@@ -1077,7 +1037,7 @@ public class GamePanel extends JPanel {
             drawCenteredText(g2, "Pulsa E para abrir la tienda", screenH - 60, new Color(255, 140, 140));
         }
 
-        // Aviso del agarre en curso: hay que alternar A/D para zafarse
+        // Aviso del agarre en curso
         if (grabber != null) {
             String txt = "\u00a1AGARRADO! Alterna A / D  (" + grabAlternations + "/" + Config.GRAB_PRESSES + ")";
             drawCenteredText(g2, txt, screenH / 2 + 130, new Color(255, 90, 90));
@@ -1092,8 +1052,7 @@ public class GamePanel extends JPanel {
         repaint();
     }
 
-    // Prepara la imagen que se pinta: si el tiempo esta detenido, aplica el
-    // filtro blanco y negro y dibuja encima el VFX del efecto.
+    // Prepara la imagen que se pinta
     private void prepareFrame() {
         showGray = timeStopped();
         if (!showGray) {
@@ -1134,7 +1093,7 @@ public class GamePanel extends JPanel {
         Ui.center(g2, String.format("%.1fs", seconds), screenW / 2, 210);
     }
 
-    // Banner que avisa del modo infinito al terminar las rondas principales (boss de la ronda 15)
+    // Banner que avisa del modo infinito al terminar las rondas principales
     private void drawInfiniteModeWarning(Graphics2D g2) {
         long now = System.currentTimeMillis();
         if (now >= warningInfiniteUntil) {
@@ -1174,7 +1133,7 @@ public class GamePanel extends JPanel {
         g2.setComposite(original);
     }
 
-    // Oscurecimiento suave alrededor del jugador (vision)
+    // Oscurecimiento suave alrededor del jugador
     private void drawVision(Graphics2D g2) {
         if (!Config.VISION_ENABLED) {
             return;
@@ -1190,13 +1149,13 @@ public class GamePanel extends JPanel {
     }
 
     private void drawHud(Graphics2D g2) {
-        // Barra de vida (sprite)
+        // Barra de vida
         healthBar.draw(g2, (double) player.getHp() / player.getMaxHp(),
                 Config.HEALTHBAR_X, Config.HEALTHBAR_Y, Config.HEALTHBAR_SCALE);
 
         g2.setFont(GameFont.get(Font.BOLD, 16));
 
-        // Municion (cargador + reserva; la Pistola no gasta reserva)
+        // Municion
         String reserve = player.infiniteAmmo() ? "\u221e" : String.valueOf(player.getReserve());
         String ammo = player.isReloading()
                 ? "Municion: recargando..."
@@ -1213,7 +1172,7 @@ public class GamePanel extends JPanel {
             g2.fillRect(20, 98, (int) (bw * player.getReloadProgress()), 6);
         }
 
-        // Armas equipadas (2 ranuras; Q alterna entre ellas)
+        // Armas equipadas
         g2.setColor(new Color(210, 220, 235));
         g2.drawString("Armas: [1] " + slotName(0) + "   [2] " + slotName(1) + "   (Q)", 20, 122);
 
@@ -1227,30 +1186,30 @@ public class GamePanel extends JPanel {
             g2.drawString(player.isDashReady() ? "Dash: listo   [SHIFT]" : "Dash: recargando...", 20, 170);
         }
 
-        // Puntos (arriba a la derecha)
+        // Puntos
         String points = "Puntos: " + progress.getPoints();
         g2.setColor(new Color(255, 120, 120));
         g2.setFont(GameFont.get(Font.BOLD, 20));
         g2.drawString(points, screenW - g2.getFontMetrics().stringWidth(points) - 22, 38);
 
-        // Ronda (arriba al centro). Tras la ronda 15 el juego sigue en modo infinito.
+        // Ronda
         String roundTxt = "Ronda " + round + (modeInfinite ? "  (MODO INFINITO)" : "");
         g2.setColor(Color.WHITE);
         g2.drawString(roundTxt, (screenW - g2.getFontMetrics().stringWidth(roundTxt)) / 2, 38);
 
-        // Puntaje de la partida (solo sirve para batir records)
+        // Puntaje de la partida
         String scoreTxt = "Puntaje: " + score.getScore();
         g2.setColor(new Color(255, 205, 110));
         g2.setFont(GameFont.get(Font.BOLD, 20));
         g2.drawString(scoreTxt, screenW - g2.getFontMetrics().stringWidth(scoreTxt) - 22, 64);
 
-        // Tiempo de juego (cronometro)
+        // Tiempo de juego
         String timeTxt = "Tiempo: " + score.getFormattedTime();
         g2.setColor(new Color(180, 220, 255));
         g2.setFont(GameFont.get(Font.PLAIN, 18));
         g2.drawString(timeTxt, screenW - g2.getFontMetrics().stringWidth(timeTxt) - 22, 86);
 
-        // Record a batir (si ya hay uno)
+        // Record a batir
         if (records != null && records.getBestScore() > 0) {
             String rec = "Record: " + records.getBestScore() + " (" + records.getScoreName() + ")";
             g2.setColor(new Color(190, 190, 200));
@@ -1275,8 +1234,7 @@ public class GamePanel extends JPanel {
         }
     }
 
-    // Nombre del arma de una ranura para el HUD ("-" si esta vacia), marcando la
-    // que esta activa entre parentesis angulares
+    // Nombre del arma de una ranura
     private String slotName(int slot) {
         int index = progress.weaponInSlot(slot);
         if (index < 0) {
@@ -1309,15 +1267,13 @@ public class GamePanel extends JPanel {
         }
     }
 
-    // ------------------------------------------------------------------
     // Utilidades
-    // ------------------------------------------------------------------
 
     private boolean isRunning() {
         return running && !Thread.currentThread().isInterrupted();
     }
 
-    // Espera (liberando el lock) y devuelve false si el hilo fue interrumpido
+    // Espera y devuelve false si el hilo fue interrumpido
     private boolean waitForFrame() {
         try {
             stateLock.wait();

@@ -8,28 +8,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Modelo de las armas de fuego.
- *
- * <p>Cada arma es solo un conjunto de datos: su nombre, el sprite con el que se
- * dibuja el jugador, su precio en la tienda y los multiplicadores que aplica a
- * los valores base de {@link Config} (dano, cadencia, cargador...). Anadir un
- * arma nueva es tan simple como agregar una linea en {@link #createWeapons()}.</p>
- *
- * <p>La Pistola (indice 0) es el arma inicial: no cuesta nada, usa el sprite
- * original del jugador y su municion es infinita. Las demas se compran en la
- * tienda del helicoptero, cambian el sprite del jugador al equiparlas y gastan
- * una reserva de balas limitada (se repone comprando municion en la tienda).</p>
+ * Modelo de las armas.
  */
 public final class Weapon {
 
     // --- Datos ---
-    /** Nombre visible en la tienda. */
+    // Nombre visible en la tienda
     public final String name;
-    /** Precio base en puntos (0 = arma inicial). */
+    // Precio base en puntos (0 = arma inicial
     public final int price;
-    /** Sprite que se dibuja para el jugador con esta arma. */
+    // Sprite que se dibuja para el jugador con esta arma
     public final BufferedImage image;
-    /** Sonido que suena al disparar (ruta de recurso .wav). */
+    // Sonido que suena al disparar
     public final String soundShot;
 
     // Multiplicadores respecto a los valores de Config
@@ -40,11 +30,11 @@ public final class Weapon {
     public final int extraBullets;         // balas adicionales por disparo (abanico)
 
     // --- Municion limitada ---
-    /** Balas de reserva que da cada compra en la tienda (y reserva inicial). */
+    // Balas de reserva que da cada compra en la tienda (y reserva inicial)
     public final int packAmmo;
-    /** Tope maximo de la reserva de balas. */
+    // Tope maximo de la reserva de balas
     public final int reserveMax;
-    /** True si no gasta reserva (la Pistola): recarga siempre sin consumir balas. */
+    // True si no gasta reserva (la Pistola): recarga siempre sin consumir balas
     public final boolean infiniteAmmo;
 
     private static final List<Weapon> WEAPONS = createWeapons();

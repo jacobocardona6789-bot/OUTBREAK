@@ -20,14 +20,6 @@ import java.awt.image.BufferedImage;
 
 /**
  * Pantalla de fin de partida.
- *
- * <p>Muestra el puntaje y el tiempo jugado de la run que acaba de terminar
- * (marcando si se batió algún record) y un boton para volver al menu
- * principal.</p>
- *
- * <p>Se llega aqui desde el boton "Terminar run y volver al menu" del arbol de
- * habilidades. Como en el resto de paneles, usa la fuente del juego
- * ({@link GameFont}) y los sprites de {@code Assets/UI}.</p>
  */
 public class GameOverPanel extends JPanel {
 
@@ -47,9 +39,8 @@ public class GameOverPanel extends JPanel {
     private int mouseX = -1;
     private int mouseY = -1;
 
-    // ------------------------------------------------------------------
+
     // Inicializacion y eventos
-    // ------------------------------------------------------------------
 
     public GameOverPanel(int width, int height, GameResult result, Runnable onMenu) {
         this.width = width;
@@ -99,9 +90,7 @@ public class GameOverPanel extends JPanel {
         });
     }
 
-    // ------------------------------------------------------------------
     // Layout
-    // ------------------------------------------------------------------
 
     private void calculateLayout() {
         int bw = 420;
@@ -109,9 +98,7 @@ public class GameOverPanel extends JPanel {
         buttonMenu.setBounds((width - bw) / 2, height - 120, bw, bh);
     }
 
-    // ------------------------------------------------------------------
     // Dibujo
-    // ------------------------------------------------------------------
 
     @Override
     protected void paintComponent(Graphics g) {

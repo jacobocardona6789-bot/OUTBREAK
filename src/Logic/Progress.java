@@ -4,9 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Progreso global del jugador: puntos y habilidades desbloqueadas, ademas de
- * los bonus calculados que se aplican al jugador. Se conserva entre partidas
- * mientras el juego siga abierto.
+ * Progreso global del jugador
  */
 public class Progress {
 
@@ -31,9 +29,9 @@ public class Progress {
         newWeaponAmmo(0);
     }
 
-    // ------------------------------------------------------------------
+
     // Puntos
-    // ------------------------------------------------------------------
+
 
     public int getPoints() {
         return points;
@@ -47,9 +45,9 @@ public class Progress {
         points = Math.max(0, points - amount);
     }
 
-    // ------------------------------------------------------------------
+
     // Habilidades
-    // ------------------------------------------------------------------
+
 
     public boolean has(int id) {
         return unlocked.contains(id);
@@ -64,7 +62,7 @@ public class Progress {
     }
 
     // True si se cumplen los requisitos. Los nodos con varios requisitos pueden
-    // pedirlos todos entre si o bastar con uno (campo alternativo).
+    // pedirlos todos entre si o bastar con uno
     public boolean requirementsMet(int id) {
         Skills.Node n = Skills.node(id);
         if (n == null) {
@@ -98,17 +96,17 @@ public class Progress {
         return true;
     }
 
-    // ------------------------------------------------------------------
+
     // Armas
-    // ------------------------------------------------------------------
+
 
     public boolean hasWeapon(int index) {
         return weaponsPurchased.contains(index);
     }
 
-    // ------------------------------------------------------------------
-    // Ranuras de armas (el jugador lleva 2)
-    // ------------------------------------------------------------------
+
+    // Ranuras de armas
+
 
     // Indice de la ranura activa (0 o 1)
     public int getActiveSlot() {
@@ -170,12 +168,12 @@ public class Progress {
         slots[activeSlot] = index;
     }
 
-    // Precio de un arma aplicando el descuento de la habilidad "Negociante"
+    // Precio de un arma aplicando el descuento
     public int weaponPrice(int index) {
         return (int) Math.round(Weapon.byIndex(index).price * shopDiscount());
     }
 
-    // Compra un arma (queda disponible; el GamePanel la coloca en una ranura).
+    // Compra un arma
     public boolean buyWeapon(int index) {
         if (hasWeapon(index)) {
             return false;
@@ -190,9 +188,7 @@ public class Progress {
         return true;
     }
 
-    // ------------------------------------------------------------------
-    // Municion (por arma, con reserva limitada)
-    // ------------------------------------------------------------------
+    // Municion
 
     // Tamano del cargador del arma indicada (con las mejoras aplicadas)
     public int magSize(int index) {
@@ -250,7 +246,7 @@ public class Progress {
     }
 
     // Compra un paquete de balas para el arma activa. Devuelve false si no hace
-    // falta (municion infinita o reserva ya llena).
+    // falta
     public boolean giveAmmoPack() {
         int i = getCurrentWeapon();
         Weapon weapon = Weapon.byIndex(i);
@@ -261,7 +257,7 @@ public class Progress {
         return true;
     }
 
-    // Reserva con la que se estrena un arma (una compra) y cargador lleno
+    // Reserva con la que se estrena un arma y cargador lleno
     private void newWeaponAmmo(int index) {
         Weapon weapon = Weapon.byIndex(index);
         magazine[index] = magSize(index);
@@ -281,9 +277,7 @@ public class Progress {
         newWeaponAmmo(0);
     }
 
-    // ------------------------------------------------------------------
-    // Bonus calculados (atajo -> id del nodo)
-    // ------------------------------------------------------------------
+    // Bonus calculados
 
     public double fireRateMultiplier() {
         return has(1) ? 0.9 : 1.0;         // -10% enfriamiento de disparo

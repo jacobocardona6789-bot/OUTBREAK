@@ -11,11 +11,7 @@ import javax.swing.WindowConstants;
 
 /**
  * Ventana principal del juego.
- *
- * <p>Alterna entre el menu principal, el panel de juego y el arbol de
- * habilidades. El progreso ({@link Progress}) y los records ({@link Records})
- * viven aqui, de modo que se conservan al morir y volver a empezar: los puntos,
- * las mejoras y los records no se pierden.</p>
+
  */
 public class GameFrame {
 
@@ -37,11 +33,10 @@ public class GameFrame {
         frame.setVisible(true);
     }
 
-    // ------------------------------------------------------------------
-    // Navegacion entre pantallas
-    // ------------------------------------------------------------------
 
-    // Menu principal (presentacion + opciones + nombre del jugador)
+    // Navegacion entre pantallas
+
+    // Menu principal
     public void showMenu() {
         stopGame();
         MenuPanel menu = new MenuPanel(Config.SCREEN_WIDTH * Config.SCALE,
@@ -75,7 +70,7 @@ public class GameFrame {
         show(tree);
     }
 
-    // Pantalla de fin de partida: muestra el puntaje y el tiempo y deja volver al menu
+    // Pantalla de fin de partida
     private void showGameOver(GameResult result) {
         stopGame();
         GameOverPanel end = new GameOverPanel(Config.SCREEN_WIDTH * Config.SCALE,
@@ -83,9 +78,8 @@ public class GameFrame {
         show(end);
     }
 
-    // ------------------------------------------------------------------
     // Utilidades
-    // ------------------------------------------------------------------
+
 
     // Para los hilos del juego antes de cambiar de panel
     private void stopGame() {

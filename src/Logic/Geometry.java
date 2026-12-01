@@ -1,26 +1,24 @@
 package Logic;
 
 /**
- * Utilidades geometricas simples usadas por el juego: solapamiento de
- * rectangulos, separacion minima entre dos rectangulos y recorte de valores.
+ * Utilidades geometricas simples usadas por el juego
  */
 public final class Geometry {
 
     private Geometry() {
     }
 
-    // ------------------------------------------------------------------
-    // Rectangulos
-    // ------------------------------------------------------------------
 
-    // True si los rectangulos (x, y, ancho, alto) se solapan
+    // Rectangulos
+
+    // True si los rectangulos (x, y, ancho, alto) se tocan
     public static boolean overlaps(double ax, double ay, double aw, double ah,
                                    double bx, double by, double bw, double bh) {
         return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
     }
 
-    // Si "a" y "b" se solapan, devuelve el desplazamiento minimo para sacar a "a"
-    // fuera de "b" (el eje que menos haya que mover). Si no se solapan, null.
+    // Si "a" y "b" se tocan, devuelve el desplazamiento minimo para sacar a "a"
+    // fuera de "b"
     public static double[] separate(double ax, double ay, double aw, double ah,
                                    double bx, double by, double bw, double bh) {
         if (!overlaps(ax, ay, aw, ah, bx, by, bw, bh)) {
@@ -42,11 +40,10 @@ public final class Geometry {
         return new double[]{0, dy + Math.signum(dy)};
     }
 
-    // ------------------------------------------------------------------
     // Utilidades
-    // ------------------------------------------------------------------
 
-    // Recorta v al rango [min, max]
+
+    // Recorta v al rango
     public static double clamp(double v, double min, double max) {
         return Math.max(min, Math.min(max, v));
     }

@@ -25,18 +25,6 @@ import java.util.function.Consumer;
 
 /**
  * Menu principal del juego.
- *
- * <p>Primero muestra la presentacion ("Hecho en Java" con el logo de Java, los
- * creditos con los autores y el logo de la UAM con "Tecnicas de Programacion").
- * Cada pantalla avanza sola tras {@link Config#MENU_INTRO_MS} y tambien se salta
- * con un clic o con cualquier tecla.</p>
- *
- * <p>Despues aparece el menu con tres opciones (nueva partida, instrucciones y
- * records) y una caja para escribir el nombre del jugador. Al pulsar "Iniciar
- * nueva partida" se avisa con el nombre a traves de {@code onStart}.</p>
- *
- * <p>Todo se dibuja con la fuente del juego ({@link GameFont}) y los sprites de
- * {@code Assets/UI}.</p>
  */
 public class MenuPanel extends JPanel {
 
@@ -58,7 +46,7 @@ public class MenuPanel extends JPanel {
     private final BufferedImage buttonHoverSprite = Sprites.load(Config.UI_BUTTON_HOVER);
     private final BufferedImage panelSprite = Sprites.load(Config.UI_PANEL);
 
-    // Temporizadores: uno para la presentacion y otro para el parpadeo del cursor
+    // Temporizadores
     private final Timer advanceIntro;
     private final Timer blinkCursor;
 
@@ -72,7 +60,7 @@ public class MenuPanel extends JPanel {
     // Nombre escrito por el jugador
     private String name = "";
     private long cursorFrom = System.currentTimeMillis();
-    // Momento del ultimo salto de la intro con tecla (para no escribir ese char)
+    // Momento del ultimo salto de la intro con tecla
     private long lastJumpKey = 0;
 
     private int mouseX = -1;
@@ -200,15 +188,13 @@ public class MenuPanel extends JPanel {
         blinkCursor.stop();
     }
 
-    // ------------------------------------------------------------------
     // Interaccion
-    // ------------------------------------------------------------------
 
     private static boolean isIntro(Screen p) {
         return p == Screen.INTRO_JAVA || p == Screen.INTRO_CREDITS || p == Screen.INTRO_UAM;
     }
 
-    // Avanza una pantalla de la presentacion (clic, tecla o paso del tiempo)
+    // Avanza una pantalla de la presentacion
     private void advanceIntro() {
         switch (screen) {
             case INTRO_JAVA -> screen = Screen.INTRO_CREDITS;
@@ -266,9 +252,7 @@ public class MenuPanel extends JPanel {
         onStart.accept(name);
     }
 
-    // ------------------------------------------------------------------
     // Dibujo
-    // ------------------------------------------------------------------
 
     @Override
     protected void paintComponent(Graphics g) {
@@ -400,7 +384,7 @@ public class MenuPanel extends JPanel {
             return;
         }
 
-        // Dos columnas: mejores puntajes a la izquierda, mejores tiempos a la derecha
+        // Dos columnas mejores puntajes a la izquierda, mejores tiempos a la derecha
         int cxLeft = width / 4;
         int cxRight = width * 3 / 4;
         drawTable(g2, Config.MENU_RECORDS_SCORE, records.getBestScores(), cxLeft,
@@ -411,7 +395,7 @@ public class MenuPanel extends JPanel {
         drawButton(g2, buttonBack, Config.MENU_BUTTON_BACK);
     }
 
-    // Dibuja una tabla del ranking (hasta Config.RECORDS_TOP entradas) centrada en cx
+    // Dibuja una tabla del ranking
     private void drawTable(Graphics2D g2, String title, List<Records.Entry> entries,
                               int cx, Color colorTitle, boolean isTime) {
         g2.setFont(GameFont.get(Font.BOLD, 28));
@@ -450,9 +434,7 @@ public class MenuPanel extends JPanel {
         }
     }
 
-    // ------------------------------------------------------------------
     // Ayudas de dibujo
-    // ------------------------------------------------------------------
 
     private void drawButton(Graphics2D g2, Rectangle r, String text) {
         Ui.drawButton(g2, r, text, buttonSprite, buttonHoverSprite,

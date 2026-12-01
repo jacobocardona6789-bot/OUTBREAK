@@ -11,18 +11,18 @@ public final class Waves {
     private Waves() {
     }
 
-    // ------------------------------------------------------------------
+
     // Reglas de la ronda
-    // ------------------------------------------------------------------
+
 
     // Numero de zombies (sin contar el miniboss) de la ronda indicada
     public static int totalZombies(int round) {
         return 8 + 6 * round;
     }
 
-    // ------------------------------------------------------------------
+
     // Miniboss
-    // ------------------------------------------------------------------
+
 
     // True si la ronda toca miniboss
     public static boolean isRoundMiniboss(int round) {

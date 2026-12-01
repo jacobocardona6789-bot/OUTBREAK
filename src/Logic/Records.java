@@ -10,17 +10,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Records del juego: historial completo de puntajes y de tiempos, cada uno con
- * el nombre del jugador que lo logro.
- *
- * <p>Se guardan TODAS las partidas jugadas en un archivo de texto sencillo (ver
- * {@link Config#RECORDS_PATH}) para conservarlas entre sesiones, pero en pantalla
- * solo se muestran las mejores {@link Config#RECORDS_TOP} (el ranking). Si el
- * archivo no existe, esta corrupto o no hay permiso, se empieza sin records sin
- * fallar.</p>
- *
- * <p>El formato antiguo (un unico {@code mejorPuntaje}/{@code mejorTiempoSeg}) se
- * migra solo: esa marca pasa a ser la primera entrada del historial.</p>
+ * Records del juego
  */
 public class Records {
 
@@ -61,9 +51,7 @@ public class Records {
         load();
     }
 
-    // ------------------------------------------------------------------
     // Consultas
-    // ------------------------------------------------------------------
 
     // Historial completo de puntajes, de mayor a menor
     public List<Entry> getScores() {
@@ -106,9 +94,7 @@ public class Records {
         return !scores.isEmpty() || !times.isEmpty();
     }
 
-    // ------------------------------------------------------------------
     // Registro
-    // ------------------------------------------------------------------
 
     // Guarda el puntaje de una partida (se conservan todas en el archivo).
     // Devuelve true si esa partida entra en el ranking (top Config.RECORDS_TOP).
@@ -130,11 +116,9 @@ public class Records {
         return times.indexOf(e) < Config.RECORDS_TOP;
     }
 
-    // ------------------------------------------------------------------
     // Persistencia
-    // ------------------------------------------------------------------
 
-    // Lee el historial del archivo (si existe)
+    // Lee el historial del archivo
     public void load() {
         scores.clear();
         times.clear();
@@ -142,59 +126,6 @@ public class Records {
             return;
         }
 
-        // Valores del formato antiguo (un solo record), por si hay que migrarlos
-        int oldScore = 0;
-        String oldScoreName = "";
-        int oldTime = 0;
-        String oldTimeName = "";
-        boolean formatNew = false;
-
-        try (BufferedReader r = new BufferedReader(new FileReader(file))) {
-            String line;
-            while ((line = r.readLine()) != null) {
-                int eq = line.indexOf('=');
-                if (eq < 0) {
-                    continue;
-                }
-                String clave = line.substring(0, eq).trim();
-                String value = line.substring(eq + 1).trim();
-                switch (clave) {
-                    case "recordPuntaje" -> {
-                        Entry e = parseEntry(value);
-                        if (e != null) {
-                            scores.add(e);
-                            formatNew = true;
-                        }
-                    }
-                    case "recordTiempo" -> {
-                        Entry e = parseEntry(value);
-                        if (e != null) {
-                            times.add(e);
-                            formatNew = true;
-                        }
-                    }
-                    case "mejorPuntaje" -> oldScore = parseInt(value, 0);
-                    case "nombrePuntaje" -> oldScoreName = value;
-                    case "mejorTiempoSeg" -> oldTime = parseInt(value, 0);
-                    case "nombreTiempo" -> oldTimeName = value;
-                    default -> {
-                    }
-                }
-            }
-        } catch (Exception e) {
-            // Archivo ilegible: se conserva lo que se haya podido leer
-        }
-
-        // Migracion: si el archivo era del formato antiguo, esa marca pasa a ser
-        // la primera entrada del historial.
-        if (!formatNew) {
-            if (oldScore > 0) {
-                scores.add(new Entry(oldScoreName, oldScore));
-            }
-            if (oldTime > 0) {
-                times.add(new Entry(oldTimeName, oldTime));
-            }
-        }
 
         sortDesc(scores);
         sortDesc(times);
@@ -217,9 +148,9 @@ public class Records {
         }
     }
 
-    // ------------------------------------------------------------------
+
     // Ayudas
-    // ------------------------------------------------------------------
+
 
     // Ordena de mayor a menor (mejor primero) con insertion sort recursivo.
     // Caso base: una lista de 0 o 1 elementos ya esta ordenada.
@@ -245,7 +176,7 @@ public class Records {
         list.set(j + 1, last);
     }
 
-    // Devuelve las primeras Config.RECORDS_TOP entradas de una lista
+    // Devuelve las primeras entradas de una lista
     private static List<Entry> trim(List<Entry> list) {
         int n = Math.min(Config.RECORDS_TOP, list.size());
         return Collections.unmodifiableList(new ArrayList<>(list.subList(0, n)));

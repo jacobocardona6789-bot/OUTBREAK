@@ -28,16 +28,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Panel a pantalla completa con el arbol de habilidades.
- *
- * <p>Dibuja los nodos con sprites (circulo + anillo + halo) que se tinen por
- * rama, unidos a sus requisitos por lineas. Al pasar el raton por encima de un
- * nodo aparece un cuadro con su efecto, su costo y su estado. Al hacer clic se
- * compra si hay puntos y se cumplen los requisitos. El boton inferior vuelve al
- * juego desde la ronda 1.</p>
- *
- * <p>Toda la interfaz usa la fuente del juego ({@link GameFont}) y los sprites de
- * {@code Assets/UI}.</p>
+ * Panel arbol de habilidades.
  */
 public class SkillTreePanel extends JPanel {
 
@@ -66,7 +57,7 @@ public class SkillTreePanel extends JPanel {
     private final BufferedImage buttonSprite = Sprites.load(Config.UI_BUTTON);
     private final BufferedImage buttonHoverSprite = Sprites.load(Config.UI_BUTTON_HOVER);
 
-    // Variantes de los nodos tintadas por rama (se calculan una sola vez)
+    // Variantes de los nodos tintadas por rama
     private final BufferedImage[] filledByBranch = new BufferedImage[COLOR_BRANCH.length];
     private final BufferedImage[] ringByBranch = new BufferedImage[COLOR_BRANCH.length];
     private final BufferedImage[] glowByBranch = new BufferedImage[COLOR_BRANCH.length];
@@ -156,9 +147,7 @@ public class SkillTreePanel extends JPanel {
         });
     }
 
-    // ------------------------------------------------------------------
     // Preparacion
-    // ------------------------------------------------------------------
 
     // Prepara las variantes tintadas de los sprites de nodo para cada rama
     private void loadSprites() {
@@ -236,7 +225,7 @@ public class SkillTreePanel extends JPanel {
         return (int) Math.round(offsetY + n.y * scale);
     }
 
-    // Devuelve el id del nodo bajo el punto indicado, o -1
+    // Devuelve el id del nodo bajo el punto indicado
     private int nodeIn(int mx, int my) {
         List<Skills.Node> nodes = Skills.nodes();
         for (int i = nodes.size() - 1; i >= 0; i--) {
@@ -249,9 +238,7 @@ public class SkillTreePanel extends JPanel {
         return -1;
     }
 
-    // ------------------------------------------------------------------
     // Dibujo
-    // ------------------------------------------------------------------
 
     @Override
     protected void paintComponent(Graphics g) {
@@ -268,7 +255,7 @@ public class SkillTreePanel extends JPanel {
             g2.fillRect(0, 0, width, height);
         }
 
-        // Lineas hacia los requisitos (primero, para que queden debajo)
+        // Lineas hacia los requisitos
         g2.setStroke(new BasicStroke(3f));
         for (Skills.Node n : Skills.nodes()) {
             for (int req : n.requirements) {
@@ -291,7 +278,7 @@ public class SkillTreePanel extends JPanel {
         drawHeader(g2);
         drawButtons(g2);
 
-        // Tooltip encima de todo
+        // Tooltip
         if (hoverId >= 0) {
             drawTooltip(g2, Skills.node(hoverId));
         }
@@ -340,7 +327,7 @@ public class SkillTreePanel extends JPanel {
         }
     }
 
-    // Dibuja una imagen centrada en (cx, cy) con el tamano indicado
+    // Dibuja una imagen centrada
     private void drawCentered(Graphics2D g2, BufferedImage img, int cx, int cy, int size) {
         Ui.drawCentered(g2, img, cx, cy, size);
     }

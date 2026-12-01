@@ -13,16 +13,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Reproductor de musica de fondo.
- *
- * <p>Reproduce en bucle una pista y la cambia solo cuando la pista pedida es
- * distinta de la que ya suena. Hay 5 pistas para las rondas normales y 3 para
- * los minibosses (rutas en {@link Config}); las pistas se rotan segun la ronda.
- * Si un archivo no existe o no hay tarjeta de sonido, se ignora en silencio.</p>
- *
- * <p>Las pistas son archivos .wav incluidos en {@code Assets/Audio/Music}: cinco
- * para las rondas normales (ronda_1..5) y tres para los minibosses
- * (miniboss_1..3). Se pueden cambiar manteniendo esos nombres o ajustando las
- * rutas en {@link Config}.</p>
  */
 public final class Music {
 
@@ -35,9 +25,7 @@ public final class Music {
     private Music() {
     }
 
-    // ------------------------------------------------------------------
     // Reproduccion
-    // ------------------------------------------------------------------
 
     // Reproduce (en bucle) la pista indicada. Si ya suena, no hace nada.
     public static synchronized void play(String path) {
@@ -83,12 +71,9 @@ public final class Music {
         currentHint = null;
     }
 
-    // ------------------------------------------------------------------
     // Seleccion de pista
-    // ------------------------------------------------------------------
 
-    // Devuelve la pista que corresponde a la ronda: los minibosses usan las 3
-    // pistas de miniboss y las rondas normales rotan entre las 5.
+    // Devuelve la pista que corresponde a la ronda
     public static String hintForRound(int round, boolean miniboss) {
         if (miniboss) {
             int n = Config.MUSIC_MINIBOSS.length;
@@ -106,9 +91,8 @@ public final class Music {
         return Config.MUSIC_ROUNDS[i];
     }
 
-    // ------------------------------------------------------------------
-    // Utilidades internas
-    // ------------------------------------------------------------------
+
+    // Utilidades
 
     // Aplica el volumen de Config al clip
     private static void applyVolume(Clip clip) {

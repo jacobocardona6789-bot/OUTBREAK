@@ -1,12 +1,7 @@
 package Logic;
 
 /**
- * Resultado final de una partida: nombre del jugador, puntaje y tiempo jugado,
- * ademas de si esa partida batió el record de puntaje y/o el de tiempo.
- *
- * <p>Es una copia inmutable: el {@link Score} de la partida se detiene al
- * morir y este objeto conserva sus valores para mostrarlos en la pantalla de
- * fin de partida.</p>
+ * Resultado final de una partida
  */
 public class GameResult {
 
@@ -16,9 +11,9 @@ public class GameResult {
     private final boolean newScoreRecord;
     private final boolean newTimeRecord;
 
-    // ------------------------------------------------------------------
+
     // Datos de la partida
-    // ------------------------------------------------------------------
+
 
     public GameResult(String name, int score, int seconds,
                             boolean newScoreRecord, boolean newTimeRecord) {
@@ -29,9 +24,8 @@ public class GameResult {
         this.newTimeRecord = newTimeRecord;
     }
 
-    // ------------------------------------------------------------------
+
     // Consultas
-    // ------------------------------------------------------------------
 
     public String getName() {
         return name;

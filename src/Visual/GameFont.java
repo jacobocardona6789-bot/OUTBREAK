@@ -8,19 +8,15 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Fuente del juego.
- *
- * <p>Carga la fuente KiwiSoda (ver {@link Config#FONT_PATH}) una sola vez y la
- * entrega ya escalada. Si no se puede cargar, usa una fuente de respaldo para
- * que el juego siga funcionando.</p>
+ * Fuente del juego
+ * Carga la fuente una sola vez y la
+ * entrega ya escalada. Si no se puede cargar, usa una fuente de respaldo
  */
 public final class GameFont {
 
     private static final Font BASE;
 
-    // ------------------------------------------------------------------
     // Carga de la fuente
-    // ------------------------------------------------------------------
 
     static {
         Font f = null;
@@ -40,11 +36,9 @@ public final class GameFont {
     private GameFont() {
     }
 
-    // ------------------------------------------------------------------
     // Uso
-    // ------------------------------------------------------------------
 
-    // Devuelve la fuente del juego con el estilo y tamano indicados
+    // Devuelve la fuente del juego con el estilo y tamaño indicados
     public static Font get(int style, float size) {
         return BASE.deriveFont(style, size);
     }

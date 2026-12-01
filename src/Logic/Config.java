@@ -5,30 +5,24 @@ import java.awt.event.KeyEvent;
 
 /**
  * Valores ajustables del juego en un solo lugar.
- *
- * <p>Cambia cualquier valor de aqui para personalizar el juego (tamano de la
- * ventana, velocidad, vida, dano, controles, imagenes, etc.) sin tocar la logica.</p>
  */
 public final class Config {
 
     private Config() {
     }
 
-    // ------------------------------------------------------------------
     // Ventana y render
-    // ------------------------------------------------------------------
     public static final int SCREEN_WIDTH = 1270;
     public static final int SCREEN_HEIGHT = 740;
     public static final int SCALE = 1;
 
-    // ------------------------------------------------------------------
     // Ritmo del juego (actualizaciones por segundo)
-    // ------------------------------------------------------------------
+
     public static final int UPDATES_PER_SECOND = 60;
 
-    // ------------------------------------------------------------------
+
     // Jugador
-    // ------------------------------------------------------------------
+
     public static final int PLAYER_START_X = 0;
     public static final int PLAYER_START_Y = 0;
     public static final int PLAYER_SIZE = 61;
@@ -39,9 +33,8 @@ public final class Config {
     public static final int PLAYER_DAMAGE_COOLDOWN_MS = 500;   // invulnerabilidad tras recibir dano
     public static final String PLAYER_SPRITE = "/Assets/player.png";
 
-    // ------------------------------------------------------------------
+
     // Balas
-    // ------------------------------------------------------------------
     public static final int BULLET_SIZE = 10;
     public static final double BULLET_SPEED = 20;
     public static final int BULLET_LIFETIME_SECONDS = 5;
@@ -52,42 +45,39 @@ public final class Config {
     // 0 = justo en el centro; mas grande = mas al frente (boca del arma).
     public static final double BULLET_SPAWN_DISTANCE = 30;
 
-    // -----------------------------------------------------------------
+
     // Enemigo normal
-    // ------------------------------------------------------------------
     public static final int ENEMY_SIZE = 61;
     public static final double ENEMY_SPEED = 1.8;
     public static final int ENEMY_HP = 25;
     public static final int ENEMY_CONTACT_DAMAGE = 10;
     public static final String ENEMY_SPRITE = "/Assets/zombie.png";
 
-    // ------------------------------------------------------------------
+
     // Enemigo pesado (mas vida y mas lento, sprite distinto)
-    // ------------------------------------------------------------------
+
     public static final double ENEMY_HEAVY_SPEED = 1;
     public static final int ENEMY_HEAVY_HP = 75;
     public static final String ENEMY_HEAVY_SPRITE = "/Assets/zombie_heavy.png";
 
-    // ------------------------------------------------------------------
+
     // Fondo
-    // ------------------------------------------------------------------
+
     public static final int BACKGROUND_SCALE = 4;
     public static final String BACKGROUND_IMAGE = "/Assets/map.png";
-    // El mapa se dibuja centrado en el origen (0,0). El jugador y los zombies no
-    // pueden salirse de ese rectangulo. MAP_MARGIN acerca el limite hacia dentro
-    // (util si el dibujo del mapa tiene un borde decorativo). 0 = borde exacto.
+    // El mapa se dibuja centrado en el origen (0,0)
     public static final double MAP_MARGIN = 0;
 
-    // ------------------------------------------------------------------
+
     // Efecto de dano (tinte rojo breve al recibir dano)
-    // ------------------------------------------------------------------
+
     public static final int DAMAGE_FLASH_DURATION_MS = 150;   // cuanto dura el tinte
     public static final float DAMAGE_FLASH_ALPHA = 0.45f;     // 0 = nada, 1 = rojo puro
     public static final Color DAMAGE_FLASH_COLOR = new Color(97, 22, 22);
 
-    // ------------------------------------------------------------------
+
     // Sonidos
-    // ------------------------------------------------------------------
+
     public static final boolean SOUND_ENABLED = true;         // interruptor general
     public static final String SOUND_ZOMBIE_RANDOM = "/Assets/Audio/zombie_random.wav";
     public static final String SOUND_ZOMBIE_HIT = "/Assets/Audio/zombie_hit.wav";
@@ -150,30 +140,29 @@ public final class Config {
     public static final String SOUND_KING_TELEPORT = "/Assets/Audio/king_teleport.wav";
     public static final String SOUND_ZOMBIE_GRAB = "/Assets/Audio/zombie_grab.wav";
 
-    // --- Helicoptero (tienda): al aterrizar, rotor mientras esta en el suelo y
-    //     al irse ---
+    //  Helicoptero
     public static final String SOUND_HELI_ARRIVAL = "/Assets/Audio/heli_arrival.wav";
     public static final String SOUND_HELI_AMBIENTE = "/Assets/Audio/heli_ambient.wav";
     public static final String SOUND_HELI_EXIT = "/Assets/Audio/heli_departure.wav";
     public static final long HELI_SOUND_INTERVAL_MS = 1800;   // rotor mientras esta aterrizado
 
-    // --- Tienda ---
+    // Tienda
     public static final String SOUND_SHOP_OPEN = "/Assets/Audio/shop_open.wav";
     public static final String SOUND_SHOP_CLOSE = "/Assets/Audio/shop_close.wav";
     public static final String SOUND_SHOP_BUY = "/Assets/Audio/shop_buy.wav";
 
-    // ------------------------------------------------------------------
+
     // Barra de vida (HUD)
-    // ------------------------------------------------------------------
+
     public static final String HEALTHBAR_SPRITE = "/Assets/healthbar.png";
     public static final int HEALTHBAR_X = 20;        // posicion en pantalla (arriba-izquierda)
     public static final int HEALTHBAR_Y = 20;
     public static final double HEALTHBAR_SCALE = 2;  // 1 = tamano original del sprite (88x22)
     public static final Color HEALTHBAR_FILL_COLOR = new Color(190, 40, 40);  // relleno de la vida
 
-    // ------------------------------------------------------------------
+
     // Controles
-    // ------------------------------------------------------------------
+
     public static final int KEY_ROTATE_LEFT = KeyEvent.VK_A;
     public static final int KEY_ROTATE_LEFT_ALT = KeyEvent.VK_LEFT;
     public static final int KEY_ROTATE_RIGHT = KeyEvent.VK_D;
@@ -191,9 +180,9 @@ public final class Config {
     // activa mientras la tienda esta abierta)
     public static final int KEY_SWITCH_WEAPON = KeyEvent.VK_Q;
 
-    // ------------------------------------------------------------------
+
     // Enemigos (puntos y variantes)
-    // ------------------------------------------------------------------
+
     public static final int ENEMY_POINTS = 6;
     public static final int ENEMY_HEAVY_CONTACT_DAMAGE = 14;
     public static final int ENEMY_HEAVY_POINTS = 15;
@@ -231,10 +220,10 @@ public final class Config {
     public static final double MINIBOSS_3_SPEED = 1;
     public static final int MINIBOSS_3_CONTACT_DAMAGE = 38;   // 30 x 1.25
 
-    // ------------------------------------------------------------------
+
     // Ataques de los minibosses
-    // ------------------------------------------------------------------
-    // Bruto: telegrafia, embestida en linea recta y salto con onda expansiva
+
+    // Bruto: embestida en linea recta y salto con onda expansiva
     public static final double BRUTE_ATTACK_RANGE = 820;      // distancia a la que decide atacar
     public static final long BRUTE_ATTACK_COOLDOWN_MS = 4200; // espera entre ataques
     public static final long BRUTE_TELEGRAPH_MS = 600;        // aviso antes de embestir
@@ -317,9 +306,6 @@ public final class Config {
     public static final String ACID_BOMB_SPRITE = "/Assets/acid_bomb.png";
     public static final String ACID_CLOUD_SPRITE = "/Assets/acid_cloud.png";
 
-    // ------------------------------------------------------------------
-    // Nuevos zombies
-    // ------------------------------------------------------------------
     // Zombie agarrador: se lanza y agarra al jugador (zafarse alternando A/D)
     public static final String ZOMBIE_GRABBER_SPRITE = "/Assets/zombie_grabber.png";
     public static final int ZOMBIE_GRABBER_HP = 40;
@@ -354,9 +340,9 @@ public final class Config {
     public static final long GHOST_INTERVAL_MS = 1600;     // cambia de estado cada X
     public static final float GHOST_ALPHA = 0.35f;         // opacidad cuando es transparente
 
-    // ------------------------------------------------------------------
+
     // Oleadas
-    // ------------------------------------------------------------------
+
     public static final long ROUND_SPAWN_INTERVAL_MS = 700;
     public static final int ROUND_BONUS_POINTS = 50;
     public static final int MINIBOSS_EVERY = 5;
@@ -364,46 +350,35 @@ public final class Config {
     public static final double SPAWN_RADIUS_MAX = 780;
 
     // --- Spawn rate de cada zombie ---
-    // Cuanto mas peso, mas probable es que salga (es relativo: NO tienen que
-    // sumar 1). Un tipo solo puede aparecer a partir de su ronda minima.
+    // Cuanto mas peso, mas probable es que salga
+    // Un tipo solo puede aparecer a partir de su ronda minima.
     // El indice de ambas tablas es el mismo:
     //   0 normal, 1 rapido, 2 pesado, 3 agarrador, 4 tirador, 5 tanque, 6 fantasma
-    // (ver ZombieType.spawn(i)). Ajusta los pesos/rondas a tu gusto.
     public static final double[] ZOMBIE_SPAWN_WEIGHT = {0.30, 0.22, 0.16, 0.10, 0.08, 0.08, 0.06};
     public static final int[] ZOMBIE_SPAWN_ROUND_MIN = {1, 2, 3, 3, 4, 5, 6};
 
-    // ------------------------------------------------------------------
     // Municion y recarga
-    // ------------------------------------------------------------------
     public static final int PLAYER_MAG_SIZE = 30;
     public static final long PLAYER_RELOAD_MS = 1200;
     public static final boolean AUTO_RELOAD = true;
 
-    // ------------------------------------------------------------------
     // Dash (habilidad de Movilidad)
-    // ------------------------------------------------------------------
     public static final long DASH_DURATION_MS = 160;
     public static final long DASH_COOLDOWN_MS = 1500;
     public static final double DASH_SPEED_MULT = 4.5;
 
-    // ------------------------------------------------------------------
-    // Vision (linterna)
-    // ------------------------------------------------------------------
-    // Ponlo a true para activar el efecto de oscuridad alrededor del jugador
-    // (la habilidad "Linterna" amplia el radio). Por defecto esta apagado para
-    // no cambiar el aspecto del mapa.
-    public static final boolean VISION_ENABLED = false;
+    // Vision
+    public static final boolean VISION_ENABLED = false ;
     public static final double VISION_RADIUS = 420;
 
-    // ------------------------------------------------------------------
+
     // Regeneracion
-    // ------------------------------------------------------------------
     public static final int PLAYER_REGEN_PER_SEC = 1;
     public static final long PLAYER_REGEN_COMBAT_DELAY_MS = 3000;
 
-    // ------------------------------------------------------------------
+
     // Aliados y utilidades
-    // ------------------------------------------------------------------
+
     public static final String DOG_SPRITE = "/Assets/dog.png";
     public static final int DOG_SIZE = 40;
     public static final double DOG_SPEED = 4.0;
@@ -411,10 +386,7 @@ public final class Config {
     public static final long DOG_HIT_COOLDOWN_MS = 500;
     public static final double DOG_AGGRO = 320;
 
-    // La torreta se dibuja con dos sprites: la base (que NO gira) y el canon
-    // (que si gira hacia el objetivo). TURRET_SPRITE se usa solo como respaldo
-    // si faltan los dos anteriores.
-    public static final String TURRET_SPRITE = "/Assets/turret.png";
+    public static final String TURRET_SPRITE = "/Assets/turret_cannon.png";
     public static final String TURRET_BASE_SPRITE = "/Assets/turret_base.png";
     public static final String TURRET_CANNON_SPRITE = "/Assets/turret_cannon.png";
     public static final int TURRET_SIZE = 44;
@@ -428,53 +400,46 @@ public final class Config {
     public static final int MINE_DAMAGE = 60;
     public static final double MINE_RADIUS = 90;
 
-    // ------------------------------------------------------------------
-    // Proyectiles enemigos (zombie tirador y miniboss escupidor)
-    // ------------------------------------------------------------------
+
+    // Proyectiles enemigos
     public static final int ENEMY_BULLET_SIZE = 14;
     public static final double ENEMY_BULLET_SPEED = 7;
     public static final int ENEMY_BULLET_DAMAGE = 12;
     public static final long ENEMY_SHOOT_INTERVAL_MS = 1600;
     public static final long ENEMY_BULLET_LIFETIME_MS = 4000;   // cuanto dura un proyectil enemigo
-    // Sprite del proyectil enemigo simple (zombie tirador). El escupidor usa
-    // ENEMY_SPIT_SPRITE y la bomba BOMBA_ACIDO_SPRITE.
     public static final String ENEMY_BULLET_SPRITE = "/Assets/enemy_projectile.png";
 
-    // ------------------------------------------------------------------
-    // Tienda (helicoptero)
-    // ------------------------------------------------------------------
+
+    // Tienda
+
     public static final String HELI_FRAME_0 = "/Assets/heli_0.png";
     public static final String HELI_FRAME_1 = "/Assets/heli_1.png";
     public static final int HELI_SIZE = 296;
-    // Caja de colision del helicoptero: mas pequena que el sprite (que tiene
-    // mucho espacio vacio). Que sea pequena es lo que deja acercarse para abrir
-    // la tienda. Ajustala a tu gusto.
+    // Caja de colision del helicoptero
     public static final int HELI_COLLISION_SIZE = 170;
     public static final double HELI_OFFSET_X = 170;
     public static final double HELI_OFFSET_Y = 60;
     public static final long HELI_FRAME_MS = 180;
-    // Distancia (desde el centro del jugador a la caja de colision del
-    // helicoptero) para poder abrir la tienda.
+    // Distancia para poder abrir la tienda.
     public static final double HELI_INTERACT_RADIUS = 150;
-    // Animacion de descenso: aparece grande y transparente (como si bajara desde
-    // la camara) y termina en su tamano/opacidad normales.
+    // Animacion de descenso
     public static final long HELI_DESCENT_DURATION_MS = 1200;
     public static final double HELI_DESCENT_SCALE = 2.6;
     public static final int SHOP_PRICE_HEAL = 40;
     public static final int SHOP_PRICE_AMMO = 20;
-    public static final int SHOP_PRICE_MAXHP = 140;   // nerf: antes 80
+    public static final int SHOP_PRICE_MAXHP = 140;
     public static final int SHOP_PRICE_MINES = 30;
     public static final int SHOP_HEAL_AMOUNT = 50;
-    public static final int SHOP_MAXHP_AMOUNT = 10;   // nerf: antes 20
-    // Tope de vida maxima que se puede comprar por partida (sumando compras)
+    public static final int SHOP_MAXHP_AMOUNT = 10;
+    // Tope de vida maxima que se puede comprar por partida
     public static final int SHOP_MAXHP_CAP = 100;     // +100 como maximo
     public static final int SHOP_MINES_AMOUNT = 2;
 
-    // ------------------------------------------------------------------
-    // Powerups (drops de zombies)
-    // ------------------------------------------------------------------
+
+    // Powerups
+
     // Probabilidad de que un zombie suelte un powerup al morir. El tipo se
-    // elige al azar entre los tres (tiempo, escudo y dano x1.5).
+    // elige al azar entre los tres
     public static final double POWERUP_DROP_CHANCE = 0.01;
     public static final int POWERUP_SIZE = 38;
     public static final long POWERUP_LIFETIME_MS = 20000;
@@ -505,9 +470,9 @@ public final class Config {
     // Sonido al recoger cualquier powerup
     public static final String SOUND_POWERUP = "/Assets/Audio/powerup.wav";
 
-    // ------------------------------------------------------------------
+
     // Musica de fondo
-    // ------------------------------------------------------------------
+
     // Pistas .wav: 5 para las rondas normales y 3 para los minibosses.
     public static final boolean MUSIC_ENABLED = true;
     public static final float MUSIC_VOLUME = 0.5f;   // 0.0 = silencio, 1.0 = maximo
@@ -526,32 +491,25 @@ public final class Config {
             "/Assets/Audio/Music/miniboss_3.wav"
     };
 
-    // ------------------------------------------------------------------
-    // Fuente del juego (todo el texto)
-    // ------------------------------------------------------------------
+
+    // Fuente del juego
     public static final String FONT_PATH = "/Assets/Fonts/KiwiSoda.ttf";
 
-    // ------------------------------------------------------------------
+
     // Descanso entre rondas (tiempo de gracia)
-    // ------------------------------------------------------------------
-    // Al empezar la partida y al terminar cada ronda hay un descanso en el que
-    // no salen zombies y aparece el helicoptero de la tienda.
     public static final long ROUND_GRACE_MS = 20000;
 
-    // ------------------------------------------------------------------
-    // Fin de las rondas principales (modo infinito)
-    // ------------------------------------------------------------------
-    // Al vencer al boss de la ronda 15 se avisa de que las rondas principales
-    // han terminado y el juego continua en modo infinito.
+
+    // Fin de las rondas principales
+
     public static final int ROUND_MAIN_END = 15;
     public static final long INFINITE_BANNER_MS = 7000;
     public static final String INFINITE_TITLE = "\u00a1HAS VENCIDO AL BOSS DE LA RONDA 15!";
     public static final String INFINITE_SUBTITLE = "Rondas principales completadas. Ahora empieza el MODO INFINITO.";
     public static final String SOUND_INFINITE = "/Assets/Audio/infinite_mode.wav";
 
-    // ------------------------------------------------------------------
-    // Interfaz (sprites de la tienda y del arbol)
-    // ------------------------------------------------------------------
+
+    // Interfaz
     public static final String UI_PANEL = "/Assets/UI/panel.png";
     public static final String UI_BUTTON = "/Assets/UI/button.png";
     public static final String UI_BUTTON_HOVER = "/Assets/UI/button_hover.png";
@@ -562,12 +520,8 @@ public final class Config {
     public static final int UI_PANEL_EDGE = 16;    // margen para el 9-slice
     public static final int UI_BUTTON_EDGE = 16;
 
-    // ------------------------------------------------------------------
-    // Records (ranking de mejores puntajes y mejores tiempos)
-    // ------------------------------------------------------------------
-    // Archivo de texto donde se guardan los records. La ruta es relativa al
-    // directorio desde el que se ejecuta el juego. En el archivo se conservan
-    // TODAS las partidas jugadas; en pantalla solo se muestra el ranking.
+
+    // Records
     public static final String RECORDS_PATH = "records.txt";
     // Cuantas mejores posiciones se muestran (el ranking visible)
     public static final int RECORDS_TOP = 3;
@@ -580,19 +534,16 @@ public final class Config {
     public static final String MENU_RECORDS_WITHOUT_DATA = "Sin registros";
     public static final String MENU_RECORDS_ANONYMOUS = "Anonimo";
 
-    // ------------------------------------------------------------------
+
     // Menu principal y presentacion
-    // ------------------------------------------------------------------
-    // Secuencia de presentacion: "Hecho en Java" -> "creado por..." -> logo UAM.
-    // Cada pantalla avanza sola tras MENU_INTRO_MS; tambien se salta con clic o
-    // con cualquier tecla.
+
     public static final long MENU_INTRO_MS = 2600;
 
     // Imagenes del menu
     public static final String MENU_LOGO_JAVA = "/Assets/java_logo.png";
     public static final String MENU_LOGO_UAM = "/Assets/uam_logo.png";
 
-    // Textos del menu y de la presentacion (cambialos a tu gusto)
+    // Textos del menu y de la presentacion
     public static final String MENU_TITLE = "O.U.T.B.R.E.A.K";
     public static final String MENU_TEXT_JAVA = "Hecho en Java";
     public static final String MENU_TEXT_CREDITS = "creado por: Jacobo Cardona y Yostin Daniel";
@@ -608,7 +559,7 @@ public final class Config {
     public static final String TREE_BUTTON_BACK = "Volver a jugar (Ronda 1)";
     public static final String TREE_BUTTON_MENU = "Terminar run y volver al menu";
 
-    // Pantalla de fin de partida (Game Over)
+    // Pantalla de fin de partida
     public static final String GAMEOVER_TITLE = "GAME OVER";
     public static final String GAMEOVER_BUTTON_MENU = "Volver al menu";
     public static final String GAMEOVER_NEW_RECORD = "\u00a1Nuevo record!";
@@ -617,7 +568,7 @@ public final class Config {
     public static final String MENU_NAME_DEFAULT = "Jugador";
     public static final int MENU_NAME_MAX = 14;
 
-    // Instrucciones (una linea por renglon; cambialas a tu gusto)
+    // Instrucciones
     public static final String[] MENU_INSTRUCTIONS = {
             "OBJETIVO: sobrevive a las oleadas de zombies y sube tu Puntaje.",
             "",

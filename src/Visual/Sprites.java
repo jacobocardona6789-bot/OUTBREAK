@@ -8,18 +8,15 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Utilidades de sprites para la interfaz: carga imagenes, las tinta con un color
- * (para reutilizar un mismo sprite en distintas ramas del arbol) y las dibuja
- * con "9-slice" para que paneles y botones se estiren sin deformar las esquinas.
+ * Utilidades de sprites para la interfaz
  */
 public final class Sprites {
 
     private Sprites() {
     }
 
-    // ------------------------------------------------------------------
+
     // Carga y tinte
-    // ------------------------------------------------------------------
 
     // Carga una imagen del classpath. Devuelve null si no existe.
     public static BufferedImage load(String path) {
@@ -33,11 +30,11 @@ public final class Sprites {
         return null;
     }
 
-    /**
-     * Tinta una imagen clara con un color, usando su luminosidad como
-     * intensidad y respetando la transparencia. Permite tener un unico sprite
-     * (por ejemplo, un anillo blanco) y colorearlo por rama.
+    /*
+      Tinta una imagen clara con un color, usando su luminosidad como
+      intensidad y respetando la transparencia
      */
+
     public static BufferedImage tint(BufferedImage src, Color color, float alpha) {
         if (src == null) {
             return null;
@@ -69,13 +66,9 @@ public final class Sprites {
     }
 
     // ------------------------------------------------------------------
-    // Dibujo 9-slice
+    // Dibujo 9 slice
     // ------------------------------------------------------------------
 
-    /**
-     * Dibuja una imagen "9-slice" en el rectangulo indicado. Los bordes
-     * (de tamano {@code b}) mantienen su forma y el centro se estira.
-     */
     public static void dibujar9(Graphics2D g2, BufferedImage img, int x, int y, int w, int h, int b) {
         if (img == null) {
             return;

@@ -13,28 +13,19 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Reproductor de efectos de sonido.
- *
- * <p>Carga los audios desde el classpath (rutas en {@link Config}) y los
- * reproduce en un hilo aparte para no bloquear el juego. Si un archivo no
- * existe o el audio falla, se ignora en silencio: el juego sigue funcionando.</p>
- *
- * <p>Los audios son archivos .wav incluidos en {@code Assets/Audio}; se pueden
- * cambiar manteniendo los nombres o ajustando las rutas en {@link Config}.</p>
  */
 public final class SoundPlayer {
 
-    // Audio ya leido por ruta (cache). Un byte[0] marca "no encontrado".
+    // Audio ya leido por ruta
     private static final Map<String, byte[]> CACHE = new ConcurrentHashMap<>();
     private static final byte[] MISSING = new byte[0];
 
     private SoundPlayer() {
     }
 
-    // ------------------------------------------------------------------
     // Reproduccion
-    // ------------------------------------------------------------------
 
-    // Reproduce el sonido indicado (ruta de recurso, ej. "/Assets/Audio/player_shoot.wav")
+    // Reproduce el sonido indicado
     public static void play(String resourcePath) {
         if (!Config.SOUND_ENABLED || resourcePath == null || resourcePath.isEmpty()) {
             return;
@@ -48,11 +39,9 @@ public final class SoundPlayer {
         new Thread(() -> playBytes(data), "sfx").start();
     }
 
-    // ------------------------------------------------------------------
     // Carga y reproduccion de audio
-    // ------------------------------------------------------------------
 
-    // Lee el archivo de audio del classpath (una sola vez por ruta)
+    // Lee el archivo de audio del classpath
     private static byte[] load(String resourcePath) {
         try (InputStream in = SoundPlayer.class.getResourceAsStream(resourcePath)) {
             if (in == null) {
@@ -76,7 +65,7 @@ public final class SoundPlayer {
             });
             clip.start();
         } catch (Exception e) {
-            // Sin tarjeta de sonido o audio invalido: se ignora
+            // audio invalido
         }
     }
 }

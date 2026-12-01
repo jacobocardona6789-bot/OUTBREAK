@@ -15,10 +15,7 @@ import java.awt.image.BufferedImage;
 
 /**
  * Tienda del helicoptero.
- *
- * <p>Agrupa la logica de compra (teclas 1..4 para suministros y 5..8 para las
- * armas) y su dibujo a pantalla completa. {@link GamePanel} solo decide cuando
- * abrirla (durante el descanso, cerca del helicoptero) y le pasa las teclas.</p>
+
  */
 public class Shop {
 
@@ -31,26 +28,24 @@ public class Shop {
         this.player = player;
     }
 
-    // ------------------------------------------------------------------
     // Interaccion
-    // ------------------------------------------------------------------
 
-    // Atiende las teclas de la tienda. Devuelve false si el jugador la cerro.
+
+    // Atiende las teclas de la tienda
     public boolean update(KeyHandler input) {
         if (input.wasPressed(Config.KEY_INTERACT, KeyEvent.VK_ESCAPE)) {
             SoundPlayer.play(Config.SOUND_SHOP_CLOSE);
             return false;
         }
 
-        // Cambiar de ranura activa (con Q): el arma que compres/equipes ira a esa
-        // ranura y tambien es el arma a la que se le compra municion.
+        // Cambiar de ranura
         if (input.wasPressed(Config.KEY_SWITCH_WEAPON)) {
             progress.toggleSlot();
             player.onWeaponChange();
             return true;
         }
 
-        // Consumibles: teclas 1..4
+        // Consumibles
         for (int i = 0; i < 4; i++) {
             if (input.wasPressed(KeyEvent.VK_1 + i)) {
                 buy(i);
@@ -58,13 +53,13 @@ public class Shop {
             }
         }
 
-        // Volver a la pistola: tecla 0
+        // Volver a la pistola
         if (input.wasPressed(KeyEvent.VK_0)) {
             equipWeapon(0);
             return true;
         }
 
-        // Armas: teclas 5..8 para las armas 1..4 (comprar o equipar)
+        // Armas
         for (int i = 1; i < Weapon.amount(); i++) {
             if (input.wasPressed(KeyEvent.VK_0 + 4 + i)) {
                 buyOrEquipWeapon(i);
@@ -74,7 +69,7 @@ public class Shop {
         return true;
     }
 
-    // Compra el arma si no la tienes y la equipa; si ya la tienes, solo la equipa
+    // Compra el arma si no la tienes y la equipa
     private void buyOrEquipWeapon(int index) {
         if (progress.hasWeapon(index)) {
             equipWeapon(index);
@@ -95,7 +90,7 @@ public class Shop {
         return (int) Math.round(base * progress.shopDiscount());
     }
 
-    // Compra un suministro: 0 curar, 1 municion, 2 vida maxima, 3 minas
+    // Compra un suministro
     public void buy(int option) {
         boolean ok = false;
         switch (option) {
@@ -138,9 +133,7 @@ public class Shop {
         }
     }
 
-    // ------------------------------------------------------------------
     // Dibujo
-    // ------------------------------------------------------------------
 
     public void dibujar(Graphics2D g2, int screenW, int screenH) {
         g2.setColor(new Color(0, 0, 0, 190));
@@ -151,7 +144,7 @@ public class Shop {
         int x = (screenW - w) / 2;
         int y = (screenH - h) / 2;
 
-        // Panel con sprite (9-slice)
+        // Panel con sprite
         Sprites.dibujar9(g2, panelSprite, x, y, w, h, Config.UI_PANEL_EDGE);
 
         // Cabecera
@@ -210,7 +203,7 @@ public class Shop {
         Ui.center(g2, "Q cambia de ranura   ·   E / ESC para salir", x + w / 2, y + h - 24);
     }
 
-    // Dibuja una fila de suministro (texto a la izquierda, precio a la derecha)
+    // Dibuja una fila de suministro
     private void row(Graphics2D g2, int xLeft, int xRight, int y, String left, String right) {
         g2.setFont(GameFont.get(Font.PLAIN, 16));
         g2.setColor(Color.WHITE);
@@ -221,7 +214,7 @@ public class Shop {
         g2.drawString(right, xRight - g2.getFontMetrics().stringWidth(right), y);
     }
 
-    // Dibuja una fila de arma: tecla, icono, nombre y estado/precio
+    // Dibuja una fila de arma
     private void drawWeaponRow(Graphics2D g2, int x, int w, int y, int index) {
         Weapon weapon = Weapon.byIndex(index);
         String key = "[" + (index == 0 ? "0" : String.valueOf(index + 4)) + "]";
