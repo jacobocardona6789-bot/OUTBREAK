@@ -17,7 +17,11 @@ public final class Waves {
 
     // Numero de zombies (sin contar el miniboss) de la ronda indicada
     public static int totalZombies(int round) {
-        return 8 + 6 * round;
+        if(round == 0){
+            return 8;
+        }
+
+        return totalZombies(round - 1) + 6;
     }
 
 
